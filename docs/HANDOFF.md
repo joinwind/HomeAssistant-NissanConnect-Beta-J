@@ -19,7 +19,7 @@ Il proprietario scrive in italiano. Le PR, i commit e la documentazione pubblica
 
 ## Rami e PR
 
-Il ramo predefinito del fork (`joinwind/HomeAssistant-NissanConnect-Beta-J`) è **`joinwind-custom`**: contiene la 0.10.0 di upstream, tutte le PR sotto e le aggiunte locali. In HACS si aggiunge il fork come repository personalizzato (categoria Integrazione). HACS però non lo installa se NissanConnect di dan-r è già installato (la cartella `nissan_connect` risulta sua), e non toglie quello di dan-r finché l'integrazione è configurata in Dispositivi e servizi (provato il 2026-12-31). In quel caso i file si copiano a mano, e non bisogna installare da HACS gli aggiornamenti di dan-r: cancellerebbero le aggiunte.
+Il ramo predefinito del fork (`joinwind/HomeAssistant-NissanConnect-Beta-J`) è **`joinwind-custom`**: contiene la 0.10.0 di upstream, tutte le PR sotto e le aggiunte locali. In HACS si aggiunge il fork come repository personalizzato (categoria Integrazione). HACS non lo installa se NissanConnect di dan-r è già installato, perché usano la stessa cartella `nissan_connect`: bisogna cancellare l'integrazione, togliere dan-r da HACS, installare il fork, riavviare e aggiungerla di nuovo con la stessa email (fatto il 2026-12-31: i 49 sensori hanno ritrovato i loro nomi). I passaggi sono nel `README.md`. Da quel giorno sull'Home Assistant del proprietario HACS segue il fork: le nuove versioni di dan-r vanno unite nel fork.
 
 | PR (verso dan-r) | Ramo del fork | Contenuto |
 |---|---|---|

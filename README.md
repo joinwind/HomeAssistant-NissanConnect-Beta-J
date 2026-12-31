@@ -58,18 +58,9 @@ The original integration was also tested with the Leaf (2022), Qashqai (2021), A
 ## Installation
 
 > [!WARNING]
-> **Both versions use the same folder, `nissan_connect`.** While the original one is installed, HACS refuses to install this fork, and it does not remove the original one until the integration is deleted from *Devices & services*. If you already use the original integration, choose the manual installation.
+> **This fork and the original integration cannot be installed together.** To Home Assistant they are the same integration (`nissan_connect`) and use the same folder. If you already have the original one, follow [Switching from the original integration](#switching-from-the-original-integration).
 
-### Manual
-
-1. Make a backup of Home Assistant.
-2. Download the [latest code of this fork](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/archive/refs/heads/joinwind-custom.zip). There are no numbered releases.
-3. Copy the `custom_components/nissan_connect` folder into `<config directory>/custom_components`, replacing the files of the original one if present.
-4. Restart Home Assistant.
-
-If the original integration is installed with HACS, HACS keeps following it. **Do not install its updates from HACS: they overwrite this version** and the extra sensors stop working.
-
-### HACS, only without the original integration
+### With HACS
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=joinwind&repository=HomeAssistant-NissanConnect-Beta-J&category=integration)
 
@@ -81,7 +72,29 @@ If the original integration is installed with HACS, HACS keeps following it. **D
 2. Install **NissanConnect [EU]** by joinwind.
 3. Restart Home Assistant.
 
-HACS uses the default branch, `joinwind-custom`. This way of installing has not been tried yet on a clean Home Assistant.
+HACS uses the default branch, `joinwind-custom`. There are no numbered releases: versions are shown as commits.
+
+### Switching from the original integration
+
+HACS does not replace one with the other, so the integration has to be deleted and added again. Tested on Home Assistant 2026.12.4 on 31 December 2026: all 49 entities came back with the same IDs, and the history was kept.
+
+1. Make a backup of Home Assistant. Take note of the intervals in the options of the integration.
+2. In *Settings > Devices & services*, open NissanConnect and delete it (⋮ > **Delete**).
+3. In HACS, remove the original NissanConnect.
+4. Install this fork as above, and restart Home Assistant.
+5. Add NissanConnect again **with the same email address**: this is what lets the entities find their old IDs.
+6. Set the intervals again in the options.
+
+To go back to the original, follow the same steps the other way round. The entities added by this fork will then no longer be available.
+
+### Manual
+
+1. Make a backup of Home Assistant.
+2. Download the [latest code of this fork](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/archive/refs/heads/joinwind-custom.zip).
+3. Copy the `custom_components/nissan_connect` folder into `<config directory>/custom_components`, replacing the files of the original one if present.
+4. Restart Home Assistant.
+
+If you copy the files by hand over an original integration installed with HACS, HACS keeps following the original. Do not install its updates: they overwrite this version.
 
 ## Setup
 
