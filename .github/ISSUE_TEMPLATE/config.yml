@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question
+    url: https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/discussions/categories/q-a
+    about: Questions about the installation or the use go to the Discussions

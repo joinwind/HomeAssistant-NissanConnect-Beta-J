@@ -203,6 +203,7 @@ An entity appears only if your car sends that data. **★** marks the ones added
 
 ## Reporting problems
 
+- **A question, an idea, or a dashboard to show:** use the [Discussions](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/discussions).
 - **Something added by this fork:** open an [issue here](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues).
 - **Something that also happens with the original integration:** open an [issue in the original project](https://github.com/dan-r/HomeAssistant-NissanConnect/issues). Please do not report there problems that you only see with this fork.
 
