@@ -1,0 +1,101 @@
+set_speed_limit:
+  fields:
+    device_id:
+      selector:
+        device:
+          integration: nissan_connect
+    speed:
+      required: true
+      selector:
+        number: {min: 5, max: 200, step: 5, unit_of_measurement: km/h}
+    number:
+      default: 1
+      selector:
+        number: {min: 1, max: 3, mode: box}
+    enabled:
+      default: true
+      selector:
+        boolean:
+    repeat:
+      selector:
+        select:
+          translation_key: repeat
+          options: [once_per_trip, every_day, monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+
+set_curfew:
+  fields:
+    device_id:
+      selector:
+        device:
+          integration: nissan_connect
+    allowed_from:
+      required: true
+      selector:
+        time:
+    allowed_to:
+      required: true
+      selector:
+        time:
+    enabled:
+      default: true
+      selector:
+        boolean:
+    repeat:
+      selector:
+        select:
+          translation_key: repeat
+          options: [once_per_trip, every_day, monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+
+set_area_limit:
+  fields:
+    device_id:
+      selector:
+        device:
+          integration: nissan_connect
+    zone:
+      required: true
+      selector:
+        entity:
+          domain: zone
+    radius:
+      required: true
+      default: 1
+      selector:
+        number: {min: 1, max: 650, unit_of_measurement: km, mode: box}
+    alert_when:
+      required: true
+      default: outside
+      selector:
+        select:
+          translation_key: alert_when
+          options: [outside, inside]
+    number:
+      default: 1
+      selector:
+        number: {min: 1, max: 3, mode: box}
+    enabled:
+      default: true
+      selector:
+        boolean:
+    repeat:
+      selector:
+        select:
+          translation_key: repeat
+          options: [once_per_trip, every_day, monday, tuesday, wednesday, thursday, friday, saturday, sunday]
+
+remove_limit:
+  fields:
+    device_id:
+      selector:
+        device:
+          integration: nissan_connect
+    kind:
+      required: true
+      selector:
+        select:
+          translation_key: limit_kind
+          options: [speed, curfew, area]
+    number:
+      default: 1
+      selector:
+        number: {min: 1, max: 3, mode: box}

@@ -213,7 +213,14 @@ Tested on the Qashqai: `hvac-start` with `cancel` gave 403. `lock-unlock` works,
 - Service 909 is about the route planner ("SRP" also means *smart route planner* in the app), not about the PIN.
 - The result is on another server: `GET v1/cars/{vin}/actions/status?actionId=...` on the action polling server, with `COMPLETED`, `REJECTED` or `CANCELLED` as final states.
 
-There are also endpoints that change the owner's settings (restrictions, reminders, cost per unit, nickname) and endpoints that manage access and the car (delegated users, digital key, unpair, data reset). They are not described here on purpose.
+The limits are changed on the BFF, read from the app 4.0.0 and not tried on a car yet:
+
+- `POST v1/cars/{vin}/settings/speed_restrictions`, `curfew_restrictions` or `area_restrictions`, and `DELETE` on the same path with `/{id}`. `Content-Type: application/json`.
+- The body is a list with one limit, under the name used by `gfc_restrictions`: `{"speedRestrictions": [{"id": 1, "name": "...", "emoji": "U+1F697", "popup": "on", "enable": true, "cyclic": "oneTimePerTrip", "startDate": "...", "endDate": "...", "parameters": {"speedLimit": 130}}]}`. The same `id` replaces a limit. The app allows ids 1 to 3 for speed and area, and one curfew.
+- `cyclic` is `oneTimePerTrip`, `day` or the name of a day. The app sends a curfew without dates, and an end date ten years ahead for the others.
+- The curfew has `beginTime` and `endTime`, the hours in which driving is **allowed**. An area has `inclusive`: `true` alerts outside of it, `false` inside. The radius is in metres.
+
+There are also endpoints that change the owner's settings (reminders, cost per unit, nickname) and endpoints that manage access and the car (delegated users, digital key, unpair, data reset). They are not described here on purpose.
 
 ## What the data looks like
 

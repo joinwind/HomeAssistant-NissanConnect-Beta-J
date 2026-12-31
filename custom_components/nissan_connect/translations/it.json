@@ -211,11 +211,136 @@
             }
         }
     },
-    "selector": {
-      "region": {
-        "options": {
-          "eu": "Europa"
+    "services": {
+        "set_speed_limit": {
+            "name": "Imposta il limite di velocità",
+            "description": "Imposta un limite di velocità: Nissan manda un avviso quando l'auto lo supera.",
+            "fields": {
+                "device_id": {
+                    "name": "Auto",
+                    "description": "Serve solo se hai più di un'auto."
+                },
+                "speed": {
+                    "name": "Velocità"
+                },
+                "number": {
+                    "name": "Numero",
+                    "description": "Quale limite impostare. L'app permette tre limiti di velocità, tre aree e un coprifuoco. Se esiste già un limite con questo numero, viene sostituito."
+                },
+                "enabled": {
+                    "name": "Attivo",
+                    "description": "Disattivalo per conservare il limite senza usarlo."
+                },
+                "repeat": {
+                    "name": "Ripetizione",
+                    "description": "Quando vale l'avviso."
+                }
+            }
+        },
+        "set_curfew": {
+            "name": "Imposta il coprifuoco",
+            "description": "Imposta l'orario in cui è PERMESSO guidare: Nissan manda un avviso se si guida fuori da questo orario.",
+            "fields": {
+                "device_id": {
+                    "name": "Auto",
+                    "description": "Serve solo se hai più di un'auto."
+                },
+                "allowed_from": {
+                    "name": "Permesso dalle"
+                },
+                "allowed_to": {
+                    "name": "Permesso fino alle"
+                },
+                "enabled": {
+                    "name": "Attivo",
+                    "description": "Disattivalo per conservare il limite senza usarlo."
+                },
+                "repeat": {
+                    "name": "Ripetizione",
+                    "description": "Quando vale l'avviso."
+                }
+            }
+        },
+        "set_area_limit": {
+            "name": "Imposta un limite di area",
+            "description": "Imposta un cerchio attorno a una zona di Home Assistant. Nissan riceve la posizione e il nome della zona.",
+            "fields": {
+                "device_id": {
+                    "name": "Auto",
+                    "description": "Serve solo se hai più di un'auto."
+                },
+                "zone": {
+                    "name": "Zona"
+                },
+                "radius": {
+                    "name": "Raggio"
+                },
+                "alert_when": {
+                    "name": "Avvisa quando l'auto è"
+                },
+                "number": {
+                    "name": "Numero",
+                    "description": "Quale limite impostare. L'app permette tre limiti di velocità, tre aree e un coprifuoco. Se esiste già un limite con questo numero, viene sostituito."
+                },
+                "enabled": {
+                    "name": "Attivo",
+                    "description": "Disattivalo per conservare il limite senza usarlo."
+                },
+                "repeat": {
+                    "name": "Ripetizione",
+                    "description": "Quando vale l'avviso."
+                }
+            }
+        },
+        "remove_limit": {
+            "name": "Rimuovi un limite",
+            "description": "Rimuove un limite di velocità, un coprifuoco o un limite di area.",
+            "fields": {
+                "device_id": {
+                    "name": "Auto",
+                    "description": "Serve solo se hai più di un'auto."
+                },
+                "kind": {
+                    "name": "Tipo"
+                },
+                "number": {
+                    "name": "Numero",
+                    "description": "Quale limite impostare. L'app permette tre limiti di velocità, tre aree e un coprifuoco. Se esiste già un limite con questo numero, viene sostituito."
+                }
+            }
         }
-      }
+    },
+    "selector": {
+        "region": {
+            "options": {
+                "eu": "Europa"
+            }
+        },
+        "alert_when": {
+            "options": {
+                "outside": "Fuori dall'area",
+                "inside": "Dentro l'area"
+            }
+        },
+        "limit_kind": {
+            "options": {
+                "speed": "Limite di velocità",
+                "curfew": "Coprifuoco",
+                "area": "Limite di area"
+            }
+        },
+        "repeat": {
+            "options": {
+                "once_per_trip": "Una volta per viaggio",
+                "every_day": "Ogni giorno",
+                "monday": "Lunedì",
+                "tuesday": "Martedì",
+                "wednesday": "Mercoledì",
+                "thursday": "Giovedì",
+                "friday": "Venerdì",
+                "saturday": "Sabato",
+                "sunday": "Domenica"
+            }
+        }
     }
 }

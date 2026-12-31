@@ -25,11 +25,15 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 | **Driving time, fuel used, consumption and average speed**, per day and per month | only here |
 | **Doors and trunk** open or closed, **hazard lights** | only here; similar to [#170](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/170) by another author |
 | **Lock and unlock the doors** on recent cars, off by default | only here; similar to [#111](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/111) by another author, which works on a Patrol Y63 |
+| **Set the speed limit, curfew and area limits** from Home Assistant | only here |
 | **Service due mileage**, climate control state, times of the latest location and door data | only here |
 
 [#189](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/189) fixes the unit tests of the original project.
 
 ### Latest news
+
+**31 December 2026, version 0.10.0-beta.9**
+- **Set the speed limit, the curfew and the area limits** from Home Assistant, with four new actions: see [Setting the limits](#setting-the-limits). **Not tried on a car yet.**
 
 **31 December 2026, version 0.10.0-beta.8**
 - **Lock and unlock the doors**, off by default: see [Remote lock](#remote-lock). Only for the recent cars that do it without the PIN of the app. **Works on a Qashqai e-POWER 2026**, both ways. Not tried on other cars with this integration.
@@ -205,6 +209,23 @@ Turn on *Lock and unlock the doors* in the options of the integration. The lock 
 - In the app, a phone must be registered by email before it can unlock. The command itself does not carry the phone on these cars, so the integration does not register anything. On a Qashqai e-POWER 2026 Nissan accepted both commands this way; on another car it could refuse them.
 - Expect to wait: on that car the confirmation took 30 seconds to unlock and 7 to lock.
 - A command is sent once and never repeated. The lock shows the state that Nissan reports, and gives an error if the car refuses or does not confirm.
+
+### Setting the limits
+
+For the cars that have the speed, curfew and area alerts of the app. The actions are in *Developer tools > Actions*, and can be used in scripts and automations:
+
+| Action | What it sets |
+|---|---|
+| `nissan_connect.set_speed_limit` | 5 to 200 km/h, in steps of 5. Up to three limits |
+| `nissan_connect.set_curfew` | The hours in which driving is **allowed**: the alert comes when the car is driven outside of them. One curfew |
+| `nissan_connect.set_area_limit` | A circle of 1 to 650 km around a zone of Home Assistant, with an alert outside or inside of it. Up to three areas |
+| `nissan_connect.remove_limit` | Removes one of them |
+
+- An existing limit with the same number is replaced, also when it was made in the app.
+- The change is read back from Nissan. If it does not show within a minute, the action gives an error.
+- Nissan keeps the hours of the curfew in UTC, so they may move by one hour when daylight saving time changes. Set the curfew again then.
+- For an area, Nissan receives the position and the name of the zone, as when you set it in the app.
+- The alerts themselves are sent by Nissan to the app.
 
 ### Good to know
 

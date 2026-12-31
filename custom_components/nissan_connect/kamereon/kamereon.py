@@ -24,6 +24,15 @@ _LOGGER = logging.getLogger(__name__)
 # Curfew, zone and speed alerts, with the older and the renumbered IDs
 RESTRICTION_SERVICES = {'98', '281', '282', '884', '893', '894'}
 
+# Path, name in the answer, and how many the app allows of each kind of limit
+RESTRICTION_KINDS = {
+    'speed': ('speed_restrictions', 'speedRestrictions', 3),
+    'curfew': ('curfew_restrictions', 'curfewRestrictions', 1),
+    'area': ('area_restrictions', 'areaRestrictions', 3),
+}
+# The values that tell whether a limit was changed
+RESTRICTION_VALUES = {'speedLimit', 'beginTime', 'endTime', 'radius', 'inclusive', 'firstLatitude', 'firstLongitude'}
+
 # Renumbered services the integration uses, see Vehicle.__init__
 RENUMBERED_SERVICES = {'874', '878', '883', '886', '891'}
 
@@ -57,6 +66,13 @@ _registry = {
 
 NotificationType = collections.namedtuple('NotificationType', ['key', 'title', 'message', 'category'])
 NotificationCategory = collections.namedtuple('Category', ['key', 'title'])
+
+
+def _same_value(actual, wanted):
+    """Compare what Nissan lists with what was sent, which it may round."""
+    if isinstance(wanted, float) and isinstance(actual, (int, float)):
+        return abs(actual - wanted) < 0.001
+    return actual == wanted
 
 
 def redact_vin(text, vin):
@@ -1000,6 +1016,94 @@ class Vehicle:
             key: [item for item in (body.get(key) or []) if isinstance(item, dict)]
             for key in ('speedRestrictions', 'curfewRestrictions', 'areaRestrictions')
         }
+
+    def set_restriction(self, kind, number, parameters, cyclic=None, enable=True):
+        """Create a limit, or replace the one that has the same number.
+
+        The rest of an existing limit is kept, such as its name.
+        """
+        path, key, highest = RESTRICTION_KINDS[kind]
+        if not 1 <= number <= highest:
+            raise ValueError(f"The number of a {kind} limit goes from 1 to {highest}")
+        self.fetch_restrictions()
+        if self.restrictions is None:
+            raise ValueError("This car has no speed, curfew and area limits")
+        current = self._restriction(kind, number) or {}
+        now = datetime.datetime.now(datetime.timezone.utc)
+        item = {
+            'name': 'Home Assistant',
+            'emoji': 'U+1F697',
+            'popup': 'on',
+            'cyclic': 'oneTimePerTrip',
+            'startDate': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+            # Like the app: ten years, without the 29th of February
+            'endDate': (now + datetime.timedelta(days=3650)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            **{name: value for name, value in current.items() if value is not None},
+            'id': number,
+            'enable': enable,
+            'parameters': {**(current.get('parameters') or {}), **parameters},
+        }
+        if cyclic is not None:
+            item['cyclic'] = cyclic
+        if kind == 'curfew':
+            del item['startDate'], item['endDate']
+        resp = self._post(
+            '{}v1/cars/{}/settings/{}'.format(self.session.settings['user_base_url'], self.vin, path),
+            data=json.dumps({key: [item]}),
+            headers={'Content-Type': 'application/json'}
+        )
+        self._check_restriction_response(resp)
+        return item
+
+    def delete_restriction(self, kind, number):
+        path = RESTRICTION_KINDS[kind][0]
+        self.session.drop_idle_connections()
+        resp = self._request(
+            'DELETE',
+            '{}v1/cars/{}/settings/{}/{}'.format(self.session.settings['user_base_url'], self.vin, path, number),
+            headers={'Content-Type': 'application/json'},
+            max_retries=1
+        )
+        self._check_restriction_response(resp)
+
+    @staticmethod
+    def _check_restriction_response(resp):
+        try:
+            body = resp.json()
+        except ValueError:
+            body = None
+        if isinstance(body, dict) and body.get('errors'):
+            raise ValueError(body['errors'])
+        if not resp.ok:
+            raise ValueError(f"Nissan answered with the status {resp.status_code}")
+
+    def _restriction(self, kind, number):
+        for item in (self.restrictions or {}).get(RESTRICTION_KINDS[kind][1], []):
+            if str(item.get('id')) == str(number):
+                return item
+        return None
+
+    def wait_for_restriction(self, kind, number, expected=None, timeout=60, interval=5):
+        """Whether Nissan lists the limit as expected, or no longer if None."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            time.sleep(interval)
+            try:
+                self.fetch_restrictions()
+            except NissanAuthError:
+                raise
+            except (requests.RequestException, ValueError) as error:
+                _LOGGER.debug("No limits for #%s: %s", self.vin[-3:], redact_vin(error, self.vin))
+                continue
+            item = self._restriction(kind, number)
+            if expected is None:
+                if item is None:
+                    return True
+            elif item is not None and item.get('enable') == expected['enable'] and all(
+                    _same_value((item.get('parameters') or {}).get(name), value)
+                    for name, value in expected['parameters'].items() if name in RESTRICTION_VALUES):
+                return True
+        return False
 
     def refresh_hvac_status(self):
         resp = self._post(

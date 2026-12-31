@@ -211,11 +211,136 @@
           }
       }
     },
-    "selector": {
-      "region": {
-        "options": {
-          "eu": "Europe"
+    "services": {
+        "set_speed_limit": {
+            "name": "Set the speed limit",
+            "description": "Sets a speed limit: Nissan sends an alert when the car goes faster.",
+            "fields": {
+                "device_id": {
+                    "name": "Car",
+                    "description": "Only needed with more than one car."
+                },
+                "speed": {
+                    "name": "Speed"
+                },
+                "number": {
+                    "name": "Number",
+                    "description": "Which limit to set. The app allows three speed limits, three areas and one curfew. An existing limit with this number is replaced."
+                },
+                "enabled": {
+                    "name": "On",
+                    "description": "Turn off to keep the limit without using it."
+                },
+                "repeat": {
+                    "name": "Repeat",
+                    "description": "How often the alert applies."
+                }
+            }
+        },
+        "set_curfew": {
+            "name": "Set the curfew",
+            "description": "Sets the hours in which driving is ALLOWED: Nissan sends an alert when the car is driven outside of them.",
+            "fields": {
+                "device_id": {
+                    "name": "Car",
+                    "description": "Only needed with more than one car."
+                },
+                "allowed_from": {
+                    "name": "Allowed from"
+                },
+                "allowed_to": {
+                    "name": "Allowed to"
+                },
+                "enabled": {
+                    "name": "On",
+                    "description": "Turn off to keep the limit without using it."
+                },
+                "repeat": {
+                    "name": "Repeat",
+                    "description": "How often the alert applies."
+                }
+            }
+        },
+        "set_area_limit": {
+            "name": "Set an area limit",
+            "description": "Sets a circle around a zone of Home Assistant. Nissan receives the position and the name of the zone.",
+            "fields": {
+                "device_id": {
+                    "name": "Car",
+                    "description": "Only needed with more than one car."
+                },
+                "zone": {
+                    "name": "Zone"
+                },
+                "radius": {
+                    "name": "Radius"
+                },
+                "alert_when": {
+                    "name": "Alert when the car is"
+                },
+                "number": {
+                    "name": "Number",
+                    "description": "Which limit to set. The app allows three speed limits, three areas and one curfew. An existing limit with this number is replaced."
+                },
+                "enabled": {
+                    "name": "On",
+                    "description": "Turn off to keep the limit without using it."
+                },
+                "repeat": {
+                    "name": "Repeat",
+                    "description": "How often the alert applies."
+                }
+            }
+        },
+        "remove_limit": {
+            "name": "Remove a limit",
+            "description": "Removes a speed limit, a curfew or an area limit.",
+            "fields": {
+                "device_id": {
+                    "name": "Car",
+                    "description": "Only needed with more than one car."
+                },
+                "kind": {
+                    "name": "Kind"
+                },
+                "number": {
+                    "name": "Number",
+                    "description": "Which limit to set. The app allows three speed limits, three areas and one curfew. An existing limit with this number is replaced."
+                }
+            }
         }
-      }
+    },
+    "selector": {
+        "region": {
+            "options": {
+                "eu": "Europe"
+            }
+        },
+        "alert_when": {
+            "options": {
+                "outside": "Outside the area",
+                "inside": "Inside the area"
+            }
+        },
+        "limit_kind": {
+            "options": {
+                "speed": "Speed limit",
+                "curfew": "Curfew",
+                "area": "Area limit"
+            }
+        },
+        "repeat": {
+            "options": {
+                "once_per_trip": "Once per trip",
+                "every_day": "Every day",
+                "monday": "Monday",
+                "tuesday": "Tuesday",
+                "wednesday": "Wednesday",
+                "thursday": "Thursday",
+                "friday": "Friday",
+                "saturday": "Saturday",
+                "sunday": "Sunday"
+            }
+        }
     }
 }
