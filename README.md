@@ -30,6 +30,9 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 
 ### Latest news
 
+**31 December 2026, version 0.10.0-beta.7**
+- Yearly distance, trips, driving time and fuel used. They add up the monthly figures of Nissan since 1 January, because the yearly summary of Nissan stopped halfway on one car.
+
 **31 December 2026, version 0.10.0-beta.6**
 - Better support for the other Nissan cars, see [Tested vehicles](#tested-vehicles). Not tested on those cars yet.
 - The battery is read from the version of the Nissan service that suits the car, with the others as a fallback. This is for the Leaf 2026 and the Townstar EV.
@@ -150,7 +153,7 @@ From *Settings > Devices & services*, add the **NissanConnect** integration and 
 | Polling interval | 0 (off) |
 | Polling interval while charging | 15 minutes |
 | Update interval | 10 minutes |
-| Daily and monthly statistics, and the last trip | 60 minutes |
+| Daily, monthly and yearly statistics, and the last trip | 60 minutes |
 
 With the climate control on, polling is once per minute. To spare the 12 V battery, an electric car that stays plugged in without charging goes back to the normal polling interval after 4 updates.
 
@@ -164,8 +167,8 @@ An entity appears only if your car sends that data. **★** marks the ones added
 |---|---|
 | Fuel and range | Fuel range, fuel quantity (combustion only), fuel level, range with AC on / off |
 | Electric cars | Battery level, charge time (3 kW, 6 kW or adaptive), daily and monthly efficiency |
-| Trips | Daily and monthly distance and number of trips; **★** last trip |
-| Trip figures (not on electric cars) | **★** Daily and monthly driving time, fuel used, average consumption, average speed |
+| Trips | Daily and monthly distance and number of trips; **★** the same for the year, and last trip |
+| Trip figures (not on electric cars) | **★** Daily and monthly driving time, fuel used, average consumption, average speed; driving time and fuel used of the year |
 | Maintenance | Odometer; **★** engine oil range (distance left to the next service), service due mileage (odometer reading when it is due) |
 | Tyres | **★** Pressure of each of the four tyres, in bar |
 | Temperature | Internal, external |

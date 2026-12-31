@@ -2,6 +2,7 @@ import logging
 
 from calendar import monthrange
 from datetime import timedelta
+from types import SimpleNamespace
 from time import time
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.util import dt as dt_util
@@ -184,8 +185,16 @@ class StatisticsCoordinator(VehicleCoordinator):
                 'daily': await self._hass.async_add_executor_job(self._vehicles[vehicle].fetch_trip_histories, Period.DAILY),
                 'monthly': await self._hass.async_add_executor_job(self._vehicles[vehicle].fetch_trip_histories, Period.MONTHLY)
             }
-            # The totals are still good without the list of single trips
             today = dt_util.utcnow().date()
+            # The day and the month are still good without the year
+            try:
+                output[vehicle]['yearly'] = await self._hass.async_add_executor_job(
+                    self._vehicles[vehicle].fetch_trip_histories, Period.MONTHLY, today.replace(month=1, day=1), today)
+            except NissanAuthError:
+                raise
+            except Exception as error:
+                _LOGGER.debug("No totals of the year for #%s: %s", vehicle[-3:], redact_vin(error, vehicle))
+            # The totals are still good without the list of single trips
             try:
                 output[vehicle]['trips'] = await self._hass.async_add_executor_job(
                     self._vehicles[vehicle].fetch_trips, today - timedelta(days=TRIP_LIST_DAYS), today)
@@ -202,8 +211,32 @@ class StatisticsCoordinator(VehicleCoordinator):
         for data in output.values():
             self._select_period(data, 'daily', today, today)
             self._select_period(data, 'monthly', today.replace(day=1), today.replace(day=last_day))
+            if 'yearly' in data:
+                data['yearly'] = self._sum_months(data['yearly'], today.year)
 
         return output
+
+    @staticmethod
+    def _sum_months(summaries, year):
+        """Add up the months. Nissan has a summary of the year too, but on one
+        car it stopped in May while those of the months went on."""
+        months = {}
+        for summary in summaries:
+            if summary.start.year != year:
+                continue
+            # There is one summary per user of the car, and some miss trips
+            best = months.get(summary.start)
+            if best is None or summary.trip_count > best.trip_count:
+                months[summary.start] = summary
+        if not months:
+            return []
+
+        def total(name):
+            values = [getattr(month, name) for month in months.values()]
+            return None if None in values else sum(values)
+
+        return [SimpleNamespace(**{name: total(name) for name in (
+            'trip_count', 'total_distance', 'total_duration', 'consumed_fuel')})]
 
     @staticmethod
     def _select_period(data, key, start, end):

@@ -78,7 +78,7 @@ async def test_totals_survive_without_a_trip_list(hass):
     await coordinator.async_refresh()
 
     assert coordinator.last_update_success and not coordinator.failed_vins
-    assert coordinator.data["VIN"] == {"daily": [], "monthly": []}
+    assert coordinator.data["VIN"] == {"daily": [], "monthly": [], "yearly": []}
     assert sensor.native_value is None
 
 
@@ -87,7 +87,7 @@ async def test_the_fuller_summary_of_a_day_is_used(hass, freezer):
     vehicle, coordinator, _ = _setup(hass)
     day = date(2026, 1, 2)
     partial, full = (SimpleNamespace(start=day, end=day, trip_count=n) for n in (2, 4))
-    vehicle.fetch_trip_histories.side_effect = lambda p: [partial, full] if p.value == 0 else []
+    vehicle.fetch_trip_histories.side_effect = lambda p, *dates: [partial, full] if p.value == 0 else []
 
     await coordinator.async_refresh()
 

@@ -37,6 +37,8 @@ async def async_setup_entry(hass, config, async_add_entities):
                 TripCountSensor(coordinator_stats, data[vehicle], 'daily', lambda x: x.trip_count, 'daily_trips', 'mdi:hiking', None, None, 0),
                 StatisticSensor(coordinator_stats, data[vehicle], 'monthly', lambda x: x.total_distance, 'monthly_distance', 'mdi:map-marker-distance', SensorDeviceClass.DISTANCE, UnitOfLength.KILOMETERS, 0, imperial_distance),
                 TripCountSensor(coordinator_stats, data[vehicle], 'monthly', lambda x: x.trip_count, 'monthly_trips', 'mdi:hiking',  None, None, 0),
+                StatisticSensor(coordinator_stats, data[vehicle], 'yearly', lambda x: x.total_distance, 'yearly_distance', 'mdi:map-marker-distance', SensorDeviceClass.DISTANCE, UnitOfLength.KILOMETERS, 0, imperial_distance),
+                StatisticSensor(coordinator_stats, data[vehicle], 'yearly', lambda x: x.trip_count, 'yearly_trips', 'mdi:hiking', None, None, 0),
                 LastTripSensor(coordinator_stats, data[vehicle]),
             ]
             if Feature.BATTERY_STATUS in data[vehicle].features:
@@ -55,6 +57,10 @@ async def async_setup_entry(hass, config, async_add_entities):
                     StatisticSensor(coordinator_stats, data[vehicle], period, fuel_per_100km, period + '_consumption', 'mdi:gas-station-outline', None, 'L/100 km', 1, state_class=SensorStateClass.MEASUREMENT),
                     StatisticSensor(coordinator_stats, data[vehicle], period, average_speed, period + '_speed', 'mdi:speedometer', SensorDeviceClass.SPEED, 'km/h', 0, state_class=SensorStateClass.MEASUREMENT),
                 ]
+            entities += [
+                StatisticSensor(coordinator_stats, data[vehicle], 'yearly', lambda x: x.total_duration, 'yearly_duration', 'mdi:timer-outline', SensorDeviceClass.DURATION, UnitOfTime.MINUTES, 0),
+                StatisticSensor(coordinator_stats, data[vehicle], 'yearly', lambda x: x.consumed_fuel, 'yearly_fuel', 'mdi:gas-station', SensorDeviceClass.VOLUME, UnitOfVolume.LITERS, 2),
+            ]
         for needed, attribute, key in (
                 (Feature.MY_CAR_FINDER in data[vehicle].features, 'location_last_updated', 'location_updated'),
                 (Feature.LOCK_STATUS_CHECK in data[vehicle].features, 'lock_status_last_updated', 'lock_updated')):
