@@ -1,102 +1,168 @@
-# NissanConnect for Home Assistant
+# NissanConnect for Home Assistant (Beta J)
 
-An unofficial integration for interacting with NissanConnect vehicles in Europe. Based on the work of [mitchellrj](https://github.com/mitchellrj/kamereon-python) and [tobiaswk](https://github.com/Tobiaswk/dartnissanconnect). I have no affiliation with Nissan besides owning one of their cars.
+An unofficial integration for NissanConnect vehicles in Europe. This is a **personal beta fork** of [dan-r/HomeAssistant-NissanConnect](https://github.com/dan-r/HomeAssistant-NissanConnect), version 0.10.0, with extra sensors and support for recent cars.
 
-_Please note this integration is only for vehicles using the NissanConnect Services app, not NissanConnect EV or any other app._
+Most of the additions are open as pull requests to the original project. **If you do not need them, use the [original integration](https://github.com/dan-r/HomeAssistant-NissanConnect).**
 
-If you find any bugs or would like to request a feature, please open an issue.
+Neither project has any affiliation with Nissan. Nothing in the Nissan API is officially documented, so it can change without notice.
 
-## Tested Vehicles
-This integration has been tested with the following vehicles:
-* Nissan Leaf (2022) [@dan-r]
-* Nissan Qashqai (2021) 
-* Nissan Ariya
-* Nissan X-Trail (2024)
-* Nissan Juke (2021)
-* Nissan Micra EV (2025)
+_This integration is only for vehicles that use the NissanConnect Services / MyNISSAN app in Europe, not NissanConnect EV or any other app. North America uses a completely different API and is not supported._
 
-## Supported Regions
-* Europe
+## What this fork adds
 
-Currently only Nissan vehicles within Europe are supported.
+| Addition | Pull request |
+|---|---|
+| **Recent cars** that list their services with new numbers (for example the Qashqai 2025): location, locks, horn and lights, temperature and trips are detected | [#180](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/180) |
+| **Tyre pressures** and tyre pressure warning | [#181](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/181) |
+| **Windows, lock of each door, trunk lock** and **engine oil range** | [#182](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/182) |
+| **Speed limit, curfew and area limits** set in the app | [#183](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/183) |
+| **Last notification** sent by the car | [#184](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/184) |
+| **Warning lamps** and **engine hood** | [#185](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/185) |
+| **Notes on the Nissan API**: servers, service numbers, endpoints | [#186](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/186) |
+| **When the interior temperature really changed** | [#188](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/188) |
+| **The complete trip total** when Nissan sends more than one for the same period | [#194](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/194) |
+| **Last trip**: real end time and distance of each trip of the last 10 days | only here; similar to [#192](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/192) and [#193](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/193) by other authors |
+| **Driving time, fuel used, consumption and average speed**, per day and per month | only here |
+| **Service due mileage**, climate control state, times of the latest location and door data | only here |
 
-### North America
-The API used in North America is completely separate to Europe and it appears that Nissan USA are [a lot more hostile](https://tobis.dk/blog/the-farce-of-nissanconnect-north-america/) towards third-party access. Any future US support would rely on library support (such as [dartnissanconnectna](https://gitlab.com/tobiaswkjeldsen/dartnissanconnectna)) or someone in North America maintaining that side of things. If you're interested, get in touch!
+[#189](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/189) fixes the unit tests of the original project.
+
+### Latest news
+
+**31 December 2026**
+- New **Last trip** sensor, with the single trips of the last 10 days.
+- When Nissan sends two totals for the same day, the one with most trips is used: one of them can miss trips.
+- The limits set in the app are requested only when the car has one of those services active, so there are no more repeated warnings in the log.
+- The list of the latest notifications is no longer stored in the Home Assistant database.
+- API notes extended with reports from two more Qashqai owners.
+- The repository has a new name: `HomeAssistant-NissanConnect-Beta-J`. The old address redirects here.
+
+**25 December 2026**
+- Tyre pressures and warning lamps are read from version 2 of the Nissan health report, with version 1 as a fallback.
+
+**22 December 2026**
+- "Temperature updated" now follows the real changes of the interior temperature.
+
+## Tested vehicles
+
+This fork runs every day on **one car**: Nissan Qashqai J12 e-POWER, model year 2025, EU.
+
+Other owners tried parts of the same data on a Qashqai 2021 (petrol) and a Qashqai e-POWER 2023: see the [differences between the cars](docs/nissan-eu-api.md#differences-between-cars).
+
+The original integration was also tested with the Leaf (2022), Qashqai (2021), Ariya, X-Trail (2024), Juke (2021) and Micra EV (2025). The additions of this fork were not tried on those, except as described above.
 
 ## Installation
 
-### HACS
-
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dan-r&repository=HomeAssistant-NissanConnect&category=integration)
-
-This is the recommended installation method.
-1. Search for and install the **NissanConnect [EU]** integration from HACS
-2. Restart Home Assistant
+> [!WARNING]
+> **Both versions use the same folder, `nissan_connect`.** While the original one is installed, HACS refuses to install this fork, and it does not remove the original one until the integration is deleted from *Devices & services*. If you already use the original integration, choose the manual installation.
 
 ### Manual
-1. Download the [latest release](https://github.com/dan-r/HomeAssistant-NissanConnect/releases)
-2. Copy the contents of `custom_components` into the `<config directory>/custom_components` directory of your Home Assistant installation
-3. Restart Home Assistant
 
+1. Make a backup of Home Assistant.
+2. Download the [latest code of this fork](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/archive/refs/heads/joinwind-custom.zip). There are no numbered releases.
+3. Copy the `custom_components/nissan_connect` folder into `<config directory>/custom_components`, replacing the files of the original one if present.
+4. Restart Home Assistant.
+
+If the original integration is installed with HACS, HACS keeps following it. **Do not install its updates from HACS: they overwrite this version** and the extra sensors stop working.
+
+### HACS, only without the original integration
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=joinwind&repository=HomeAssistant-NissanConnect-Beta-J&category=integration)
+
+1. In HACS, open the menu ⋮ > **Custom repositories**, and add this address as an **Integration**:
+
+   ```text
+   https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J
+   ```
+2. Install **NissanConnect [EU]** by joinwind.
+3. Restart Home Assistant.
+
+HACS uses the default branch, `joinwind-custom`. This way of installing has not been tried yet on a clean Home Assistant.
 
 ## Setup
-From the Home Assistant Integrations page, search for and add the Nissan Connect integration.
 
-## Update Time
-Terminology used for this integration:
-* Polling - the car is woken up and new status is reported. This is disabled by default, but can be enabled by setting the polling interval to a non-zero value
-* Update - data is fetched from Nissan but the car is not woken up
+From *Settings > Devices & services*, add the **NissanConnect** integration and sign in with your app account.
 
-Following the model of leaf2mqtt, this integration can be set to use a different polling time when plugged in. When HVAC is turned on the polling time always drops to once per minute.
+### Update times
 
-To prevent excessive 12v battery drain when plugged in but not charging for extended periods of time, the polling interval reverts to the standard interval after 4 consecutive updates show the car as plugged in but not charging.
-This logic was added to give the benefit of quicker response times on the charging status binary sensor, which can be especially useful when charging with load-balanced or 'smart' chargers.
+- **Polling** wakes up the car, which then sends new data. It is off by default (0); set an interval in the options to turn it on.
+- **Update** only fetches from Nissan what it already has. The car is not woken up.
 
-## Reporting Problems
-When opening an issue, please attach the integration's diagnostics: Settings > Devices & services > NissanConnect > ⋮ > Download diagnostics. They show what the car reports to Nissan and which features it has. Your email address, password, VIN, registration, nickname and location are removed from the file.
+| Option | Default |
+|---|---|
+| Polling interval | 0 (off) |
+| Polling interval while charging | 15 minutes |
+| Update interval | 10 minutes |
+| Daily and monthly statistics, and the last trip | 60 minutes |
 
-## Translations
-Translations are provided for the following languages. If you are a native speaker and spot any mistakes, please let me know.
-* English
-* Danish
-* Dutch
-* French
-* German
-* Italian
-* Norwegian
-* Polish
-* Portuguese
-* Russian
-* Spanish
+With the climate control on, polling is once per minute. To spare the 12 V battery, an electric car that stays plugged in without charging goes back to the normal polling interval after 4 updates.
 
 ## Entities
-This integration exposes the following entities. Please note that entities will only be shown if the functionality is supported by your car.
 
-* Binary Sensors
-    * Car Plugged In (EV Only)
-    * Car Charging (EV Only)
-    * Doors Locked
-* Sensors
-    * Battery Level (EV Only)
-    * Charge Time (3kW, 6kW or adaptive, EV Only)
-    * Internal Temperature
-    * External Temperature
-    * Range (AC On / AC Off, EV Only)
-    * Fuel Range
-    * Fuel Quantity (Combustion Only)
-    * Fuel Level
-    * Odometer
-    * Last Updated
-    * Daily Distance
-    * Daily Trips
-    * Daily Efficiency (EV Only)
-    * Monthly Distance
-    * Monthly Trips
-    * Monthly Efficiency (EV Only)
-* Climate
-* Device Tracker
-* Buttons
-    * Update Data
-    * Flash Lights
-    * Honk Horn
-    * Start Charge
+An entity appears only if your car sends that data. **★** marks the ones added by this fork.
+
+### Sensors
+
+| Group | Entities |
+|---|---|
+| Fuel and range | Fuel range, fuel quantity (combustion only), fuel level, range with AC on / off |
+| Electric cars | Battery level, charge time (3 kW, 6 kW or adaptive), daily and monthly efficiency |
+| Trips | Daily and monthly distance and number of trips; **★** last trip |
+| Trip figures (not on electric cars) | **★** Daily and monthly driving time, fuel used, average consumption, average speed |
+| Maintenance | Odometer; **★** engine oil range (distance left to the next service), service due mileage (odometer reading when it is due) |
+| Tyres | **★** Pressure of each of the four tyres, in bar |
+| Temperature | Internal, external |
+| Limits set in the app | **★** Speed limit, curfew, area limits |
+| Times | Last updated; **★** location, doors and temperature updated, last notification |
+
+### Binary sensors
+
+| Group | Entities |
+|---|---|
+| Doors | Doors locked; **★** lock of each door and of the trunk |
+| Openings | **★** Four windows, engine hood |
+| Warnings | **★** Warning lamps, tyre pressure warning |
+| Climate | **★** Climate control running |
+| Electric cars | Plugged in, charging |
+
+### Other entities
+
+- **Climate**, if the car has remote climate control.
+- **Device tracker** with the position of the car.
+- **Buttons**: update data, flash lights, honk horn, start charge.
+
+### Good to know
+
+- **Last trip** shows when the latest trip ended. Its `recent` attribute lists the trips of the last 10 days with end time and distance, useful for a trip diary. Nissan does not send the start, the fuel or the position of a single trip, and now and then a trip of 0 km appears.
+- **Last notification** shows only the kind and the time of the messages, never their text, which can hold addresses.
+- **Area limits** has the position and the address of each zone as attributes. Pull request #183 leaves them out; here they are kept. Mind this when you share your screen or your data.
+- **Fuel quantity** can be 0 or missing on some cars even with fuel in the tank.
+- Locking, unlocking and remote engine start are not available.
+
+## Documentation
+
+- [Notes on the NissanConnect EU API](docs/nissan-eu-api.md)
+- How this fork is organised, for whoever continues the work: [English](docs/HANDOFF.en.md), [Italian](docs/HANDOFF.md)
+
+## Reporting problems
+
+- **Something added by this fork:** write a comment in its pull request, from the table above. Issues are not enabled in this repository.
+- **Something that also happens with the original integration:** open an [issue in the original project](https://github.com/dan-r/HomeAssistant-NissanConnect/issues). Please do not report there problems that you only see with this fork.
+
+It helps to attach the diagnostics: *Settings > Devices & services > NissanConnect > ⋮ > Download diagnostics*. Your email address, password, VIN, registration, nickname and location are removed from the file.
+
+> [!CAUTION]
+> If you set an **area limit** in the app, the file still contains the position and the address of the zone. Delete the `restrictions` part before you share it.
+
+## Translations
+
+The entities added by this fork have names in English and Italian only. The rest is also translated into Danish, Dutch, French, German, Norwegian, Polish, Portuguese, Russian and Spanish.
+
+## Credits
+
+- [dan-r](https://github.com/dan-r), author of the [original integration](https://github.com/dan-r/HomeAssistant-NissanConnect), and everyone who contributed to it.
+- [mitchellrj](https://github.com/mitchellrj/kamereon-python) and [tobiaswk](https://github.com/Tobiaswk/dartnissanconnect), whose work the original is based on.
+- [jmrplens](https://github.com/jmrplens), who found the list of single trips, and [paoloavezzano](https://github.com/paoloavezzano): they both tested the additions on their cars.
+- The additions were written with the help of [Claude Code](https://claude.com/claude-code).
+
+License: see [LICENSE.md](LICENSE.md).
