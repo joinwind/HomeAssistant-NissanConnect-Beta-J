@@ -1,11 +1,8 @@
 name: Main
 on:
-  schedule:
-    - cron:  '0 1 * * *'
   push:
     branches:
-      - dev
-      - main
+      - joinwind-custom
   pull_request:
 jobs:
   validate:
@@ -18,6 +15,8 @@ jobs:
         uses: "hacs/action@main"
         with:
           category: "integration"
+          # Issues are not enabled on this fork, and it has no topics
+          ignore: "issues topics"
   lint:
     name: Lint
     runs-on: ubuntu-latest
