@@ -23,11 +23,16 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 | **The complete trip total** when Nissan sends more than one for the same period | [#194](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/194) |
 | **Last trip**: real end time and distance of each trip of the last 10 days | only here; similar to [#192](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/192) and [#193](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/193) by other authors |
 | **Driving time, fuel used, consumption and average speed**, per day and per month | only here |
+| **Doors and trunk** open or closed | only here; similar to [#170](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/170) by another author |
 | **Service due mileage**, climate control state, times of the latest location and door data | only here |
 
 [#189](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/189) fixes the unit tests of the original project.
 
 ### Latest news
+
+**31 December 2026, version 0.10.0-beta.3**
+- New sensors for the four doors and the trunk: open or closed. They use data that was already read, so there are no more requests to Nissan.
+- A door the car does not report is now unknown instead of closed.
 
 **31 December 2026, version 0.10.0-beta.2**
 - Issues are now open in this repository, and Home Assistant links to them. Nothing else changes from beta.1.
@@ -143,7 +148,7 @@ An entity appears only if your car sends that data. **★** marks the ones added
 | Group | Entities |
 |---|---|
 | Doors | Doors locked; **★** lock of each door and of the trunk |
-| Openings | **★** Four windows, engine hood |
+| Openings | **★** Four doors, trunk, four windows, engine hood |
 | Warnings | **★** Warning lamps, tyre pressure warning |
 | Climate | **★** Climate control running |
 | Electric cars | Plugged in, charging |

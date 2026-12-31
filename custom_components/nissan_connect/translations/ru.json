@@ -64,6 +64,11 @@
     "entity": {
         "binary_sensor": {
             "warning_lamps": {"name": "Контрольные лампы"},
+            "front_left_door": {"name": "Передняя левая дверь"},
+            "front_right_door": {"name": "Передняя правая дверь"},
+            "rear_left_door": {"name": "Задняя левая дверь"},
+            "rear_right_door": {"name": "Задняя правая дверь"},
+            "hatch": {"name": "Багажник"},
             "engine_hood": {"name": "Капот"},
             "climate_active": {"name": "Климат-контроль"},
             "tyre_warning": {"name": "Предупреждение о давлении в шинах"},

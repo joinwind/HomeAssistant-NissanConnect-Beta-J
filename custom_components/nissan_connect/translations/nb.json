@@ -64,6 +64,11 @@
     "entity": {
       "binary_sensor": {
         "warning_lamps": {"name": "Varsellamper"},
+        "front_left_door": {"name": "Dør foran til venstre"},
+        "front_right_door": {"name": "Dør foran til høyre"},
+        "rear_left_door": {"name": "Dør bak til venstre"},
+        "rear_right_door": {"name": "Dør bak til høyre"},
+        "hatch": {"name": "Bagasjerom"},
         "engine_hood": {"name": "Panser"},
         "climate_active": {"name": "Klimaanlegg"},
         "tyre_warning": {"name": "Dekktrykkvarsel"},

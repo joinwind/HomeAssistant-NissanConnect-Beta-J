@@ -3,7 +3,7 @@ from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySen
 from homeassistant.const import STATE_UNKNOWN
 
 from .base import KamereonEntity
-from .kamereon import ChargingStatus, PluggedStatus, LockStatus, Feature
+from .kamereon import ChargingStatus, Door, PluggedStatus, LockStatus, Feature
 from .const import DOMAIN, DATA_VEHICLES, DATA_COORDINATOR_FETCH
 
 async def async_setup_entry(hass, config, async_add_entities):
@@ -35,6 +35,8 @@ async def async_setup_entry(hass, config, async_add_entities):
             entities.append(WarningLampsEntity(coordinator, data[vehicle]))
         if data[vehicle].engine_hood is not None:
             entities.append(EngineHoodEntity(coordinator, data[vehicle]))
+        entities += [DoorEntity(coordinator, data[vehicle], door)
+                     for door, status in data[vehicle].door_status.items() if status is not None]
 
     async_add_entities(entities, update_before_add=True)
 
@@ -100,6 +102,26 @@ class EngineHoodEntity(KamereonEntity, BinarySensorEntity):
     def is_on(self):
         hood = self.vehicle.engine_hood
         return None if hood not in ('open', 'closed') else hood == 'open'
+
+
+class DoorEntity(KamereonEntity, BinarySensorEntity):
+    """On when the door or the hatch is open."""
+    _attr_device_class = BinarySensorDeviceClass.DOOR
+
+    def __init__(self, coordinator, vehicle, door):
+        self._door = door
+        self._attr_translation_key = 'hatch' if door is Door.HATCH else door.value + '_door'
+        KamereonEntity.__init__(self, coordinator, vehicle)
+
+    @property
+    def icon(self):
+        """Return the icon."""
+        return 'mdi:car-back' if self._door is Door.HATCH else 'mdi:car-door'
+
+    @property
+    def is_on(self):
+        status = self.vehicle.door_status[self._door]
+        return None if status is None else status is LockStatus.OPEN
 
 
 class PluggedStatusEntity(KamereonEntity, BinarySensorEntity):

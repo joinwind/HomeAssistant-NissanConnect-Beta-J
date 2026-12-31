@@ -64,6 +64,11 @@
   "entity": {
     "binary_sensor": {
       "warning_lamps": {"name": "Luzes de aviso"},
+      "front_left_door": {"name": "Porta dianteira esquerda"},
+      "front_right_door": {"name": "Porta dianteira direita"},
+      "rear_left_door": {"name": "Porta traseira esquerda"},
+      "rear_right_door": {"name": "Porta traseira direita"},
+      "hatch": {"name": "Bagageira"},
       "engine_hood": {"name": "Capô"},
       "climate_active": {"name": "Climatização"},
       "tyre_warning": {"name": "Aviso de pressão dos pneus"},

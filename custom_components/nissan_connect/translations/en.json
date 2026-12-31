@@ -67,6 +67,11 @@
           "name": "Charging"
         },
         "warning_lamps": {"name": "Warning lamps"},
+        "front_left_door": {"name": "Front left door"},
+        "front_right_door": {"name": "Front right door"},
+        "rear_left_door": {"name": "Rear left door"},
+        "rear_right_door": {"name": "Rear right door"},
+        "hatch": {"name": "Trunk"},
         "engine_hood": {"name": "Engine hood"},
         "doors_locked": {
           "name": "Doors Locked"

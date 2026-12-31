@@ -67,6 +67,11 @@
                 "name": "In carica"
             },
             "warning_lamps": {"name": "Spie del cruscotto"},
+            "front_left_door": {"name": "Porta anteriore sinistra"},
+            "front_right_door": {"name": "Porta anteriore destra"},
+            "rear_left_door": {"name": "Porta posteriore sinistra"},
+            "rear_right_door": {"name": "Porta posteriore destra"},
+            "hatch": {"name": "Bagagliaio"},
             "engine_hood": {"name": "Cofano motore"},
             "doors_locked": {
                 "name": "Porte chiuse a chiave"

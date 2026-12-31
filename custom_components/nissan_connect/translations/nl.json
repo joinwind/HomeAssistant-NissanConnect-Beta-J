@@ -64,6 +64,11 @@
     "entity": {
         "binary_sensor": {
             "warning_lamps": {"name": "Waarschuwingslampjes"},
+            "front_left_door": {"name": "Portier linksvoor"},
+            "front_right_door": {"name": "Portier rechtsvoor"},
+            "rear_left_door": {"name": "Portier linksachter"},
+            "rear_right_door": {"name": "Portier rechtsachter"},
+            "hatch": {"name": "Kofferbak"},
             "engine_hood": {"name": "Motorkap"},
             "climate_active": {"name": "Klimaatregeling"},
             "tyre_warning": {"name": "Bandenspanningswaarschuwing"},

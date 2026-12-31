@@ -809,11 +809,13 @@ class Vehicle:
         if 'errors' in body:
             raise ValueError(body['errors'])
         lock_data = body['data']['attributes']
-        self.door_status[Door.FRONT_LEFT] = LockStatus(lock_data.get('doorStatusFrontLeft', LockStatus.CLOSED))
-        self.door_status[Door.FRONT_RIGHT] = LockStatus(lock_data.get('doorStatusFrontRight', LockStatus.CLOSED))
-        self.door_status[Door.REAR_LEFT] = LockStatus(lock_data.get('doorStatusRearLeft', LockStatus.CLOSED))
-        self.door_status[Door.REAR_RIGHT] = LockStatus(lock_data.get('doorStatusRearRight', LockStatus.CLOSED))
-        self.door_status[Door.HATCH] = LockStatus(lock_data.get('hatchStatus', LockStatus.CLOSED))
+        # A door the car does not report stays unknown. "closed" would claim
+        # something Nissan did not say.
+        for door, key in ((Door.FRONT_LEFT, 'doorStatusFrontLeft'), (Door.FRONT_RIGHT, 'doorStatusFrontRight'),
+                          (Door.REAR_LEFT, 'doorStatusRearLeft'), (Door.REAR_RIGHT, 'doorStatusRearRight'),
+                          (Door.HATCH, 'hatchStatus')):
+            value = lock_data.get(key)
+            self.door_status[door] = LockStatus(value) if value in ('open', 'closed') else None
         self.engine_hood = lock_data.get('engineHoodStatus')
         lock_status = lock_data.get('lockStatus')
         self.lock_status = LockStatus(lock_status) if lock_status else None
