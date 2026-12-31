@@ -27,6 +27,12 @@ Short presentation: [English](https://joinwind.github.io/HomeAssistant-NissanCon
 
 What you get depends on the car: see the [full list of entities](#entities).
 
+![Example dashboard with doors, range, odometer, trips and consumption](https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/img/dashboard-computer.webp)
+
+<img src="https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/img/telefono-auto.webp" width="300" alt="Example on a phone: state, lock and commands">
+
+*Example dashboards, made by the author for a Qashqai, in Italian. They are not included in the integration. Position, dates and times are hidden. To make your own, copy the [ready examples](https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/guide.html#dashboard).*
+
 ## Installation
 
 > [!WARNING]
