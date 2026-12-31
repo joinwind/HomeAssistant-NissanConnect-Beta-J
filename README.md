@@ -1,6 +1,8 @@
-# NissanConnect for Home Assistant: Qashqai e-POWER and other Nissan cars (Beta J)
+# NissanConnect for Home Assistant (Beta J)
 
-See your Nissan in Home Assistant: fuel or battery, position, doors, tyres, trips, warnings and more. It uses the same account as the MyNISSAN app (NissanConnect Services), and is tested every day on a Qashqai e-POWER.
+See your Nissan in Home Assistant: fuel or battery, position, doors, tyres, trips, warnings and more. It uses the same account as the MyNISSAN app (NissanConnect Services).
+
+It is made for **all the Nissan cars that use this app in Europe**: petrol, e-POWER and electric, such as Qashqai, Ariya, Leaf, X-Trail, Juke and Micra. It shows only what your car offers. See [which cars were tested](#tested-vehicles).
 
 Short presentation: [English](https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/) · [Italiano](https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/it.html)
 
