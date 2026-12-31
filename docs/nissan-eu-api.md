@@ -203,13 +203,13 @@ Read once on the 2025 car. Nothing here adds data about the car.
 
 `POST v1/cars/{vin}/actions/...` on the car adapter: `horn-lights` (tested, works), `refresh-location`, `refresh-battery-status`, `refresh-hvac-status`, `refresh-lock-status`, `wake-up-vehicle` (used by the integration), `lock-unlock`, `hvac-start`, `engine-start`, `request-res-status`, `charging-start`, `minimum-charge`, `send-navigation`, and the schedule ones. The body is JSON:API: `{"data": {"type": "...", "attributes": {...}}}`, `Content-Type: application/vnd.api+json`. `hvac-start` has `type: "HvacStart"` and the attributes `action` (`start`, `stop`, `adjust`, `cancel`), `targetTemperature`, `startDateTime`.
 
-Tested on the Qashqai: `hvac-start` with `cancel` gave 403. `lock-unlock` was not sent.
+Tested on the Qashqai: `hvac-start` with `cancel` gave 403. `lock-unlock` works, both ways (31 December 2026).
 
 `lock-unlock`, read from the app 4.0.0: type `LockUnlock`, attributes `action` (`lock` or `unlock`) and `target` (`doors_hatch`).
 
-- `ccsGen` 1 (the cars with the renumbered services): both commands go out **without** `srp`. The owner of a Patrol Y63 reports that both work (dan-r #111).
+- `ccsGen` 1 (the cars with the renumbered services): both commands go out **without** `srp`. The owner of a Patrol Y63 reports that both work (dan-r #111), and both work on the Qashqai e-POWER 2025.
 - Other platforms: an `srp` proof of the PIN is needed, bound to `{vin}/RLU/Lock` or `{vin}/RLU/Unlock` (dan-r #122).
-- To unlock on `ccsGen` 1, the app first wants the phone to be registered by email, but on combustion cars that have service 886 the command carries no `deviceId`. Whether the server checks it is not known.
+- To unlock on `ccsGen` 1, the app first wants the phone to be registered by email, but on combustion cars that have service 886 the command carries no `deviceId`. The server accepted `unlock` without `deviceId` on the Qashqai e-POWER 2025. Whether it needs some registered phone on the account was not tested.
 - Service 909 is about the route planner ("SRP" also means *smart route planner* in the app), not about the PIN.
 - The result is on another server: `GET v1/cars/{vin}/actions/status?actionId=...` on the action polling server, with `COMPLETED`, `REJECTED` or `CANCELLED` as final states.
 

@@ -32,7 +32,7 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 ### Latest news
 
 **31 December 2026, version 0.10.0-beta.8**
-- **Lock and unlock the doors**, off by default: see [Remote lock](#remote-lock). Only for the recent cars that do it without the PIN of the app. **Not tried on a car with this integration yet.**
+- **Lock and unlock the doors**, off by default: see [Remote lock](#remote-lock). Only for the recent cars that do it without the PIN of the app. **Works on a Qashqai e-POWER 2025**, both ways. Not tried on other cars with this integration.
 
 **31 December 2026, version 0.10.0-beta.7**
 - Yearly distance, trips, driving time and fuel used. They add up the monthly figures of Nissan since 1 January, because the yearly summary of Nissan stopped halfway on one car.
@@ -202,7 +202,8 @@ Turn on *Lock and unlock the doors* in the options of the integration. The lock 
 
 - **Whoever controls your Home Assistant can open the car.** Turn it on only if you need it, and think twice before you expose the lock to voice assistants or put unlocking in an automation.
 - **Unlock code**, optional: Home Assistant asks for it to unlock. It protects the button, not the server: an administrator of Home Assistant can change it.
-- In the app, a phone must be registered by email before it can unlock. The command itself does not carry the phone on these cars, so the integration cannot register anything, and Nissan could refuse it.
+- In the app, a phone must be registered by email before it can unlock. The command itself does not carry the phone on these cars, so the integration does not register anything. On a Qashqai e-POWER 2025 Nissan accepted both commands this way; on another car it could refuse them.
+- Expect to wait: on that car the confirmation took 30 seconds to unlock and 7 to lock.
 - A command is sent once and never repeated. The lock shows the state that Nissan reports, and gives an error if the car refuses or does not confirm.
 
 ### Good to know
