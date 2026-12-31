@@ -34,6 +34,7 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 - When Nissan sends two totals for the same day, the one with most trips is used: one of them can miss trips.
 - The limits set in the app are requested only when the car has one of those services active, so there are no more repeated warnings in the log.
 - The list of the latest notifications is no longer stored in the Home Assistant database.
+- The diagnostics file no longer contains the limits set in the app, which can hold the address of a zone. **Do not share files downloaded with an earlier version of this fork.**
 - API notes extended with reports from two more Qashqai owners.
 - The repository has a new name: `HomeAssistant-NissanConnect-Beta-J`. The old address redirects here.
 
@@ -149,10 +150,7 @@ An entity appears only if your car sends that data. **★** marks the ones added
 - **Something added by this fork:** write a comment in its pull request, from the table above. Issues are not enabled in this repository.
 - **Something that also happens with the original integration:** open an [issue in the original project](https://github.com/dan-r/HomeAssistant-NissanConnect/issues). Please do not report there problems that you only see with this fork.
 
-It helps to attach the diagnostics: *Settings > Devices & services > NissanConnect > ⋮ > Download diagnostics*. Your email address, password, VIN, registration, nickname and location are removed from the file.
-
-> [!CAUTION]
-> If you set an **area limit** in the app, the file still contains the position and the address of the zone. Delete the `restrictions` part before you share it.
+It helps to attach the diagnostics: *Settings > Devices & services > NissanConnect > ⋮ > Download diagnostics*. Your email address, password, VIN, registration, nickname, location and the limits set in the app are removed from the file.
 
 ## Translations
 
