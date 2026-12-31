@@ -10,7 +10,7 @@ See your Nissan in Home Assistant: fuel or battery, position, doors, tyres, trip
 > - It is unofficial and has no affiliation with Nissan. Nissan can change its service without notice.
 
 > [!IMPORTANT]
-> **New in 0.10.0-beta.11: push messages.** Until now Home Assistant could only ask Nissan for news every few minutes. It can now be told at once, like the app: on the tested car the new data was there 7 seconds after a command. It is experimental, off by default and needs one extra file: see [Push messages](#push-messages).
+> **New: push messages.** Until now Home Assistant could only ask Nissan for news every few minutes. It can now be told at once, like the app: on the tested car the new data was there 7 seconds after a command. It is experimental and off by default: [turn it on](#push-messages) in the options.
 
 ## What you can do
 
@@ -184,29 +184,20 @@ Nissan sends a message to its app when an alert comes or a command ends. With th
 
 **Tested on one car**, a Qashqai e-POWER 2026: flashing the lights and setting a speed limit were received within seconds. A real speed, curfew or area alert was not seen yet.
 
-**What you need**
+**To turn it on**
 
-- Home Assistant **2025.6 or later**. The library it uses (`firebase-messaging`) installs itself when you turn the option on. If you never do, it is not installed.
-- A file named `nissan_connect_push.json` in the configuration folder of Home Assistant, next to `configuration.yaml`. The messages travel through Google's Firebase service, and the file tells which project to listen to:
+1. Go to *Settings > Devices & services > NissanConnect* and open its options (**Configure**).
+2. Turn on *Receive Nissan's push messages* and confirm. Leave the password empty.
 
-  ```json
-  {
-    "project_id": "...",
-    "app_id": "...",
-    "api_key": "...",
-    "messaging_sender_id": "...",
-    "app_name": "..."
-  }
-  ```
+That is all: there is nothing else to install or to write. The library it uses installs itself at that moment. It needs Home Assistant **2025.6 or later**.
 
-  **The values are not included here**, because they belong to the Nissan app. In the resources of the app they are called `project_id`, `google_app_id`, `google_api_key`, `gcm_defaultSenderId` and `fcm_app_name`. Please do not post them in the issues.
-
-**To turn it on**, open the options of the integration and choose *Receive Nissan's push messages*. The option shows only when the file is there and valid. The first registration can take a few minutes: Google often refuses the first attempts, and the integration tries again by itself.
+The first registration can take a few minutes: Google often refuses the first attempts, and the integration tries again by itself. To check it, download the [diagnostics](#reporting-problems) and look for `"connected": true` under `push`.
 
 **Good to know before you do**
 
 - Home Assistant is added to your Nissan account as another device. The app kept working on the tested phone. Turning the option off, or deleting the integration, removes only that device.
-- This is not an official use of the service. Nissan can close it at any time.
+- This is not an official use of the service. The messages travel through Google's Firebase service, and the integration uses the same project identifiers as the MyNISSAN app, which are equal for everybody. Nissan can change them at any time: the messages would stop, and the normal updates go on.
+- If that happens, the new values can be put in a file named `nissan_connect_push.json` in the configuration folder, with the fields `project_id`, `app_id`, `api_key`, `messaging_sender_id` and `app_name`. Normally you do not need it.
 - The messages hold your VIN and user ID, and pass through Google as they do for the app. The integration uses them only as a bell: it does not store or log their content. The diagnostics file lists the kind of the last messages and the names of their fields.
 
 ### Good to know

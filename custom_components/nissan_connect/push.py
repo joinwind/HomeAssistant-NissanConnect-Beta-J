@@ -20,10 +20,19 @@ from .kamereon import NCISession, NissanAuthError
 
 _LOGGER = logging.getLogger(__name__)
 
-# The push project of the app. Not part of the integration: without this file
-# in the configuration folder, the option is not offered.
+# The push project of the app MyNISSAN. These are not secrets: they are the same
+# in every copy of the app, and only say which messages to listen to. To get the
+# messages of a car, the login of its owner is needed.
+PROJECT = {
+    "project_id": "nissanconnecteurope",
+    "app_id": "1:1083650654375:android:6e4e5bd9ae9a812f",
+    "api_key": "AIzaSyAuipqOU_4N9IUjKlyFcatMQFpGUVCrTiQ",
+    "messaging_sender_id": "1083650654375",
+    "app_name": "nissan-connect-eu",
+}
+# Optional, in the configuration folder: used instead of the values above, in
+# case Nissan changes them before a new version is out
 PROJECT_FILE = "nissan_connect_push.json"
-PROJECT_FIELDS = ("project_id", "app_id", "api_key", "messaging_sender_id", "app_name")
 
 # Not in the manifest: it needs Home Assistant 2025.6, and on an earlier version
 # the whole integration would not start. Installed when the option is on.
@@ -43,24 +52,20 @@ KIND = re.compile(r"[A-Za-z_.]{1,45}")
 
 
 def load_project(path):
-    """Read the push project, or None if the file is missing or not valid."""
+    """Return the push project: the one of the file if there is one, or the usual one."""
     try:
         with open(path, encoding="utf-8") as file:
             project = json.load(file)
     except FileNotFoundError:
-        return None
+        return PROJECT
     except (OSError, ValueError) as error:
-        _LOGGER.warning("Could not read %s: %s", PROJECT_FILE, type(error).__name__)
-        return None
+        _LOGGER.warning("Could not read %s, not used: %s", PROJECT_FILE, type(error).__name__)
+        return PROJECT
     if not isinstance(project, dict) or not all(
-            isinstance(project.get(name), str) and project[name] for name in PROJECT_FIELDS):
-        _LOGGER.warning("%s must have the fields %s", PROJECT_FILE, ", ".join(PROJECT_FIELDS))
-        return None
+            isinstance(project.get(name), str) and project[name] for name in PROJECT):
+        _LOGGER.warning("%s not used, it must have the fields %s", PROJECT_FILE, ", ".join(PROJECT))
+        return PROJECT
     return project
-
-
-async def async_load_project(hass):
-    return await hass.async_add_executor_job(load_project, hass.config.path(PROJECT_FILE))
 
 
 def _store(hass, entry):
@@ -231,10 +236,7 @@ async def async_start(hass, entry, session):
     if not entry.data.get(CONF_PUSH):
         await async_unregister(hass, entry, session)
         return None
-    project = await async_load_project(hass)
-    if project is None:
-        _LOGGER.warning("Push messages are on, but %s is missing or not valid", PROJECT_FILE)
-        return None
+    project = await hass.async_add_executor_job(load_project, hass.config.path(PROJECT_FILE))
     listener = PushListener(hass, entry, session, project)
     entry.async_create_background_task(hass, listener.run(), "nissan_connect push")
     return listener

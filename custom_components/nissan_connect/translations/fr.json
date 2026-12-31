@@ -48,14 +48,16 @@
                     "interval_fetch": "Intervalle de mise à jour (minutes)",
                     "imperial_distance": "Utiliser les unités de distance impériales",
                     "remote_lock": "Verrouiller et déverrouiller les portes",
-                    "unlock_code": "Code de déverrouillage (facultatif)"
+                    "unlock_code": "Code de déverrouillage (facultatif)",
+                    "push": "Recevoir les notifications push de Nissan (expérimental)"
                 },
                 "data_description": {
                     "password": "Si vous ne changez pas vos informations d'identification, laissez le champ du mot de passe vide.",
                     "interval_charging": "La voiture sera réveillée et de nouvelles données seront demandées à chaque intervalle de mise à jour.",
                     "interval_statistics": "Aux intervalles de mise à jour, les dernières données seront récupérées auprès de Nissan mais la voiture ne sera pas réveillée.",
                     "remote_lock": "Ajoute une serrure pour les portes, sur les voitures qui le permettent sans le code PIN de l'application. Toute personne contrôlant Home Assistant peut alors ouvrir la voiture.",
-                    "unlock_code": "S'il est défini, Home Assistant le demande pour déverrouiller. Ce n'est pas le code PIN de l'application Nissan. Laissez vide pour ne pas utiliser de code."
+                    "unlock_code": "S'il est défini, Home Assistant le demande pour déverrouiller. Ce n'est pas le code PIN de l'application Nissan. Laissez vide pour ne pas utiliser de code.",
+                    "push": "Lit les nouvelles données quelques secondes après une alerte ou une commande, sans attendre la prochaine mise à jour. Home Assistant est ajouté à votre compte Nissan comme un autre appareil, et retiré quand vous désactivez l'option. Nécessite Home Assistant 2025.6 ou plus récent."
                 }
             }
         },

@@ -48,14 +48,16 @@
           "interval_fetch": "Intervalo de atualização (minutos)",
           "imperial_distance": "Usar unidades de distância imperiais",
           "remote_lock": "Trancar e destrancar as portas",
-          "unlock_code": "Código para destrancar (opcional)"
+          "unlock_code": "Código para destrancar (opcional)",
+          "push": "Receber as notificações push da Nissan (experimental)"
         },
         "data_description": {
           "password": "Se não estiver a alterar as suas credenciais, deixe o campo da palavra-passe vazio.",
           "interval_charging": "O carro será acordado e novos dados serão solicitados em cada intervalo de consulta.",
           "interval_statistics": "Nos intervalos de atualização, os dados mais recentes serão obtidos da Nissan, mas o carro não será acordado.",
           "remote_lock": "Adiciona uma fechadura para as portas, nos carros que o permitem sem o PIN da aplicação. Quem controlar o Home Assistant poderá abrir o carro.",
-          "unlock_code": "Se definido, o Home Assistant pede-o para destrancar. Não é o PIN da aplicação Nissan. Deixe vazio para não usar código."
+          "unlock_code": "Se definido, o Home Assistant pede-o para destrancar. Não é o PIN da aplicação Nissan. Deixe vazio para não usar código.",
+          "push": "Lê os novos dados poucos segundos depois de um alerta ou de um comando, sem esperar pela próxima atualização. O Home Assistant é adicionado à sua conta Nissan como mais um dispositivo e removido quando desativa a opção. Requer o Home Assistant 2025.6 ou posterior."
         }
       }
     },

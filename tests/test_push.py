@@ -107,14 +107,18 @@ def test_a_refused_registration_does_not_show_the_token(requests_mock):
     assert "SECRET" not in str(error.value)
 
 
-@pytest.mark.parametrize("content, valid", [
+@pytest.mark.parametrize("content, used", [
     (json.dumps(PROJECT), True), ("not json", False), ("[]", False),
     (json.dumps({**PROJECT, "api_key": ""}), False), (None, False)])
-def test_project_file(tmp_path, content, valid):
+def test_a_valid_file_is_used_instead_of_the_usual_project(tmp_path, content, used):
     path = tmp_path / "push.json"
     if content is not None:
         path.write_text(content)
-    assert (push.load_project(path) is not None) is valid
+    assert push.load_project(path) == (PROJECT if used else push.PROJECT)
+
+
+def test_the_usual_project_is_complete():
+    assert set(push.PROJECT) == set(PROJECT) and all(push.PROJECT.values())
 
 
 async def _run(listener, monkeypatch, client):
@@ -281,15 +285,13 @@ async def test_changing_the_option_reloads(hass, entry, monkeypatch):
     reload.assert_awaited_once()
 
 
-@pytest.mark.parametrize("on, project, offered", [
-    (False, None, False), (False, PROJECT, True), (True, None, True)])
-async def test_option_is_offered_only_with_the_file(hass, entry, monkeypatch, on, project, offered):
-    monkeypatch.setattr(push, "load_project", lambda _: project)
-    hass.config_entries.async_update_entry(entry, data={**entry.data, "push": on})
-    flow = NissanConfigFlow.async_get_options_flow(entry)
+@pytest.mark.parametrize("data, default", [({}, False), ({"push": True}, True)])
+async def test_option_is_always_offered_and_off_by_default(hass, data, default):
+    flow = NissanConfigFlow.async_get_options_flow(MockConfigEntry(domain=DOMAIN, data=data))
     flow.hass = hass
     form = await flow.async_step_init(None)
-    assert ("push" in form["data_schema"].schema) is offered
+    key = next(k for k in form["data_schema"].schema if k == "push")
+    assert key.default() is default
 
 
 def test_the_real_client_accepts_messages_without_padding(monkeypatch):

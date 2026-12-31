@@ -48,14 +48,16 @@
             "interval_fetch": "Update-Intervall (Minuten)",
             "imperial_distance": "Imperiale (amerikanische) Einheiten verwenden",
             "remote_lock": "Türen ver- und entriegeln",
-            "unlock_code": "Entriegelungscode (optional)"
+            "unlock_code": "Entriegelungscode (optional)",
+            "push": "Push-Nachrichten von Nissan empfangen (experimentell)"
           },
           "data_description": {
             "password": "Nur bei geänderten Zugangsdaten ausfüllen",
             "interval_charging": "In diesem Intervall werden Daten vom Fahrzeug angefordert (beeinflusst Batterieverbrauch).",
             "interval_statistics": "In diesem Intervall werden neue Daten aus der Cloud angefordert, ohne das Fahrzeug zu wecken.",
             "remote_lock": "Fügt ein Schloss für die Türen hinzu, bei Fahrzeugen, die es ohne die PIN der App erlauben. Wer Home Assistant steuert, kann dann das Auto öffnen.",
-            "unlock_code": "Wenn gesetzt, fragt Home Assistant beim Entriegeln danach. Es ist nicht die PIN der Nissan-App. Leer lassen für keinen Code."
+            "unlock_code": "Wenn gesetzt, fragt Home Assistant beim Entriegeln danach. Es ist nicht die PIN der Nissan-App. Leer lassen für keinen Code.",
+            "push": "Liest die neuen Daten wenige Sekunden nach einer Warnung oder einem Befehl, ohne auf die nächste Aktualisierung zu warten. Home Assistant wird deinem Nissan-Konto als weiteres Gerät hinzugefügt und beim Ausschalten wieder entfernt. Benötigt Home Assistant 2025.6 oder neuer."
           }
         }
       },

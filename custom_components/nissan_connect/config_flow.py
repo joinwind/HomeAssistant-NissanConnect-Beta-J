@@ -2,7 +2,6 @@ import voluptuous as vol
 from homeassistant.config_entries import (ConfigFlow, OptionsFlow)
 from .const import CONF_PUSH, CONF_REMOTE_LOCK, CONF_UNLOCK_CODE, DOMAIN, CONFIG_VERSION, DEFAULT_INTERVAL_POLL, DEFAULT_INTERVAL_CHARGING, DEFAULT_INTERVAL_STATISTICS, DEFAULT_INTERVAL_FETCH, DEFAULT_REGION, REGIONS
 from .kamereon import NCISession, NissanAuthError
-from .push import async_load_project
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers import selector
 
@@ -163,13 +162,6 @@ class NissanOptionsFlow(OptionsFlow):
                     data={}
                 )
 
-        # Offered only to who has the file it needs, or to turn it off
-        push = {}
-        if self._config_entry.data.get(CONF_PUSH) or await async_load_project(self.hass):
-            push[vol.Required(
-                CONF_PUSH, default=self._config_entry.data.get(CONF_PUSH, False)
-            )] = bool
-
         return self.async_show_form(
             step_id="init", data_schema=vol.Schema({
                 # vol.Required("email", default=self._config_entry.data.get("email", "")): cv.string,
@@ -195,7 +187,9 @@ class NissanOptionsFlow(OptionsFlow):
                 ): selector.TextSelector(
                     selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
                 ),
-                **push,
+                vol.Required(
+                    CONF_PUSH, default=self._config_entry.data.get(CONF_PUSH, False)
+                ): bool,
                 # Excluded from config flow under #61
                 # vol.Required(
                 #     "imperial_distance", default=self._config_entry.data.get("imperial_distance", False)): bool

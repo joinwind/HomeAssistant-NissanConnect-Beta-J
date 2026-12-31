@@ -49,7 +49,7 @@
                     "imperial_distance": "Utilizza unità di misura imperiali per la distanza",
                     "remote_lock": "Chiudi e apri le porte",
                     "unlock_code": "Codice di sblocco (facoltativo)",
-                    "push": "Ricevi le notifiche push di Nissan"
+                    "push": "Ricevi le notifiche push di Nissan (sperimentale)"
                 },
                 "data_description": {
                     "password": "Se non stai cambiando le tue credenziali, lascia vuoto il campo della password.",
@@ -57,7 +57,7 @@
                     "interval_statistics": "Agli intervalli di aggiornamento, i dati più recenti verranno recuperati da Nissan ma l'auto non verrà svegliata.",
                     "remote_lock": "Aggiunge la serratura delle porte, sulle auto che la permettono senza il PIN dell'app. Chi controlla Home Assistant può quindi aprire l'auto.",
                     "unlock_code": "Se impostato, Home Assistant lo chiede per aprire. Non è il PIN dell'app Nissan. Lascia vuoto per non usare un codice.",
-                    "push": "Legge i nuovi dati pochi secondi dopo un avviso o un comando, senza aspettare il prossimo aggiornamento. Home Assistant viene aggiunto al tuo account Nissan come un altro dispositivo, e tolto quando disattivi l'opzione. Sperimentale."
+                    "push": "Legge i nuovi dati pochi secondi dopo un avviso o un comando, senza aspettare il prossimo aggiornamento. Home Assistant viene aggiunto al tuo account Nissan come un altro dispositivo, e tolto quando disattivi l'opzione. Richiede Home Assistant 2025.6 o successivo."
                 }
             }
         },

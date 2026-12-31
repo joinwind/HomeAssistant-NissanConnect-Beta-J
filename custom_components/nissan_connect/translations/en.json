@@ -49,7 +49,7 @@
             "imperial_distance": "Use imperial distance units (miles)",
             "remote_lock": "Lock and unlock the doors",
             "unlock_code": "Unlock code (optional)",
-            "push": "Receive Nissan's push messages"
+            "push": "Receive Nissan's push messages (experimental)"
           },
           "data_description": {
             "password": "If you are not changing your credentials, leave the password field empty.",
@@ -57,7 +57,7 @@
             "interval_statistics": "On update intervals, the latest data will be fetched from Nissan but the car will not be woken up.",
             "remote_lock": "Adds a lock for the doors, on the cars that support it without the PIN of the app. Whoever controls Home Assistant can then open the car.",
             "unlock_code": "If set, Home Assistant asks for it to unlock. It is not the PIN of the Nissan app. Leave empty for no code.",
-            "push": "Reads the new data a few seconds after an alert or a command, without waiting for the next update. Home Assistant is added to your Nissan account as another device, and removed when you turn this off. Experimental."
+            "push": "Reads the new data a few seconds after an alert or a command, without waiting for the next update. Home Assistant is added to your Nissan account as another device, and removed when you turn this off. Needs Home Assistant 2025.6 or later."
           }
         }
       },

@@ -48,14 +48,16 @@
             "interval_fetch": "Oppdateringsfrekvens for henting av data (i minutter)",
             "imperial_distance": "Bruk Britiske/Amerikanske (Imperial) måleenheter",
             "remote_lock": "Lås og lås opp dørene",
-            "unlock_code": "Kode for opplåsing (valgfritt)"
+            "unlock_code": "Kode for opplåsing (valgfritt)",
+            "push": "Motta push-meldinger fra Nissan (eksperimentell)"
           },
           "data_description": {
             "password": "La stå tomt hvis du ikke skal oppdatere innloggingsinformasjon",
             "interval_charging": "Bilen vil vekkes ved hver spørring, som angitt i oppdateringsfrekvensen",
             "interval_statistics": "Ved oppdatering av statistikk blir data forespurt fra Nissan, men bilen blir ikke vekket.",
             "remote_lock": "Legger til en lås for dørene på biler som tillater det uten appens PIN-kode. Den som styrer Home Assistant, kan da åpne bilen.",
-            "unlock_code": "Hvis den er satt, ber Home Assistant om den ved opplåsing. Det er ikke PIN-koden til Nissan-appen. La feltet stå tomt for ingen kode."
+            "unlock_code": "Hvis den er satt, ber Home Assistant om den ved opplåsing. Det er ikke PIN-koden til Nissan-appen. La feltet stå tomt for ingen kode.",
+            "push": "Leser de nye dataene noen sekunder etter et varsel eller en kommando, uten å vente på neste oppdatering. Home Assistant legges til Nissan-kontoen din som enda en enhet, og fjernes når du slår dette av. Krever Home Assistant 2025.6 eller nyere."
           }
         }
       },

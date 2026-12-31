@@ -48,14 +48,16 @@
             "interval_fetch": "Interwał aktualizacji (minuty)",
             "imperial_distance": "Używaj jednostek imperialnych",
             "remote_lock": "Zamykanie i otwieranie drzwi",
-            "unlock_code": "Kod otwarcia (opcjonalnie)"
+            "unlock_code": "Kod otwarcia (opcjonalnie)",
+            "push": "Odbieraj powiadomienia push Nissana (eksperymentalne)"
           },
           "data_description": {
             "password": "Jeżeli nie zmieniasz danych logowania pozostaw hasło puste.",
             "interval_charging": "Samochód zostanie obudzony i poproszony o nowe dane co każdy interwał odpytywania.",
             "interval_statistics": "Co każdy interwał aktualizacji najnowsze dane zostaną pobrane z serwerów Nissana ale samochód nie zostanie obudzony.",
             "remote_lock": "Dodaje zamek drzwi w samochodach, które pozwalają na to bez kodu PIN aplikacji. Każdy, kto steruje Home Assistant, może wtedy otworzyć samochód.",
-            "unlock_code": "Jeśli jest ustawiony, Home Assistant poprosi o niego przy otwieraniu. To nie jest kod PIN aplikacji Nissan. Pozostaw puste, aby nie używać kodu."
+            "unlock_code": "Jeśli jest ustawiony, Home Assistant poprosi o niego przy otwieraniu. To nie jest kod PIN aplikacji Nissan. Pozostaw puste, aby nie używać kodu.",
+            "push": "Odczytuje nowe dane kilka sekund po alercie lub poleceniu, bez czekania na następną aktualizację. Home Assistant zostanie dodany do konta Nissan jako kolejne urządzenie i usunięty po wyłączeniu opcji. Wymaga Home Assistant 2025.6 lub nowszego."
           }
         }
       },
