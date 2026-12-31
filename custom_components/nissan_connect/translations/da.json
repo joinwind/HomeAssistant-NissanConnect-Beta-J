@@ -69,6 +69,7 @@
         "rear_left_door": {"name": "Dør bagtil til venstre"},
         "rear_right_door": {"name": "Dør bagtil til højre"},
         "hatch": {"name": "Bagagerum"},
+        "hazard_lamps": {"name": "Havariblink"},
         "engine_hood": {"name": "Motorhjelm"},
         "climate_active": {"name": "Klimaanlæg"},
         "tyre_warning": {"name": "Dæktryksadvarsel"},

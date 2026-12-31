@@ -69,6 +69,7 @@
             "rear_left_door": {"name": "Задняя левая дверь"},
             "rear_right_door": {"name": "Задняя правая дверь"},
             "hatch": {"name": "Багажник"},
+            "hazard_lamps": {"name": "Аварийная сигнализация"},
             "engine_hood": {"name": "Капот"},
             "climate_active": {"name": "Климат-контроль"},
             "tyre_warning": {"name": "Предупреждение о давлении в шинах"},

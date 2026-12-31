@@ -72,6 +72,7 @@
         "rear_left_door": {"name": "Rear left door"},
         "rear_right_door": {"name": "Rear right door"},
         "hatch": {"name": "Trunk"},
+        "hazard_lamps": {"name": "Hazard lights"},
         "engine_hood": {"name": "Engine hood"},
         "doors_locked": {
           "name": "Doors Locked"

@@ -69,6 +69,7 @@
             "rear_left_door": {"name": "Portier linksachter"},
             "rear_right_door": {"name": "Portier rechtsachter"},
             "hatch": {"name": "Kofferbak"},
+            "hazard_lamps": {"name": "Alarmlichten"},
             "engine_hood": {"name": "Motorkap"},
             "climate_active": {"name": "Klimaatregeling"},
             "tyre_warning": {"name": "Bandenspanningswaarschuwing"},

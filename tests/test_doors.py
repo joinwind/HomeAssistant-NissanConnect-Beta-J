@@ -2,7 +2,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from custom_components.nissan_connect.binary_sensor import DoorEntity, async_setup_entry
+from custom_components.nissan_connect.binary_sensor import (
+    DoorEntity,
+    HazardLampsEntity,
+    async_setup_entry,
+)
 from custom_components.nissan_connect.kamereon import Door, LockStatus, NCISession
 
 BFF_BASE_URL = "https://nci-bff-web-prod.apps.eu2.kamereon.io/bff-web/"
@@ -93,3 +97,26 @@ async def test_entities_are_created_only_for_reported_doors(requests_mock):
 
     keys = [e.translation_key for e in add.call_args[0][0] if isinstance(e, DoorEntity)]
     assert sorted(keys) == ["front_left_door", "hatch"]
+
+
+@pytest.mark.parametrize("value, expected", [
+    ("on", True), ("off", False), ("invalid", None), (None, None)])
+def test_hazard_lamps_are_read_from_the_lock_status(requests_mock, value, expected):
+    vehicle = _vehicle(requests_mock)
+
+    _fetch(requests_mock, vehicle, {"hazardLampStatus": value} if value else {})
+
+    assert HazardLampsEntity(MagicMock(), vehicle).is_on is expected
+
+
+@pytest.mark.parametrize("value, created", [("off", 1), ("invalid", 0), (None, 0)])
+async def test_hazard_lamps_are_created_only_when_reported(requests_mock, value, created):
+    vehicle = _vehicle(requests_mock)
+    _fetch(requests_mock, vehicle, {"hazardLampStatus": value})
+    hass = MagicMock(data={"nissan_connect": {"account": {
+        "vehicles": {vehicle.vin: vehicle}, "coordinator_fetch": MagicMock()}}})
+    add = MagicMock()
+
+    await async_setup_entry(hass, MagicMock(data={"email": "account"}), add)
+
+    assert len([e for e in add.call_args[0][0] if isinstance(e, HazardLampsEntity)]) == created

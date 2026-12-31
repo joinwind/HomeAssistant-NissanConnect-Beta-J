@@ -590,6 +590,7 @@ class Vehicle:
         self.lock_status_last_updated = None
         self.eco_score = None
         self.engine_hood = None
+        self.hazard_lamps = None
         self.warning_lamps = None
         self.fuel_autonomy = None
         self.fuel_consumption = None
@@ -817,6 +818,7 @@ class Vehicle:
             value = lock_data.get(key)
             self.door_status[door] = LockStatus(value) if value in ('open', 'closed') else None
         self.engine_hood = lock_data.get('engineHoodStatus')
+        self.hazard_lamps = lock_data.get('hazardLampStatus')
         lock_status = lock_data.get('lockStatus')
         self.lock_status = LockStatus(lock_status) if lock_status else None
         self.lock_status_last_updated = datetime.datetime.fromisoformat(lock_data['lastUpdateTime'].replace('Z','+00:00'))

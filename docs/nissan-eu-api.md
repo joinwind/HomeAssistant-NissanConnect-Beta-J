@@ -176,6 +176,25 @@ Notification keys seen: `status.lock.reminder`, `status.door.reminder`, `status.
 
 The 18 warning lamps seen: `absWarning`, `airbagWarning`, `brakeFluidWarning`, `emergencyBrakingWarning`, `powerSteeringWarning`, `oilPressureWarning`, `oilPressureSwitch`, `globalServWarning`, `globalStopWarning`, `batteryLowWarning`, `batteryHighWarning`, `evBatteryLevelWarning`, `powerLimitationAlert`, `parkingLightWarning`, `lampRequest`, `tyrePressureWarning`, `afuFailure`, `evAlertCrbsFailureDisplay`. `oilPressureSwitch` reads 1 on a car with no lamp lit, so it looks like a switch state. It reads 1 on the 2021 car too. Nobody has seen a lamp lit yet.
 
+### More paths, tried on 31 December 2026
+
+Read once on the 2025 car. Nothing here adds data about the car.
+
+| Host | Path | Answer |
+|---|---|---|
+| car | `v2/cars/{vin}/trips?start=&end=` | 200, but `journeys` is always empty, also over a whole month, while `v1` has 33 trips in ten days. It takes `YYYYMMDD` and `YYYY-MM-DD`. Not in the app |
+| car | `v2/cars/{vin}/trip-history?type=&start=&end=` | 200, same fields as `v1`. `type` can be 0 or `day`. A range of a few days came back empty once, and ten days did not. `type=2` came back empty. Not in the app |
+| notifications | `v1/categories/settings/users/{userId}/vehicles/{vin}?realm=&langCode=` | 200, the 29 notification categories with `categoryKey`, `status` and `channels`. All were `ACTIVATED`, also the ones for functions the car does not have. 404 on the BFF |
+| BFF | `v1/user/unit/preference` | 200, `distanceUnit`, `pressureUnit`, `fuelConsumptionUnit` chosen in the app |
+
+- 403: `v1/cars/{vin}/minimum-charge-limit`, `v1/cars/{vin}/charge-schedule`, `v2/cars/{vin}/location`.
+- 404 on the car adapter: `v2/cars/{vin}/locations`, `battery-level`, `ev/soc-levels`, `v2` of `lock-status` and `hvac-status`, `v3` of `trips` and `trip-history`, and these guesses: `journeys`, `trip`, `trip-details`, `location-history`, `fuel-history`, `maintenance`, `diagnostics`.
+- 405 on the BFF, so they exist but are not reads: `v2/cars/{vin}/locations`, `v1/cars/{vin}/battery-level`, `v5` and `v6/users/{userId}/vehicles/{vin}`.
+- 400 on the BFF, parameters unknown: `v3/vehicles/{vin}/identity`, `v1/announcement/{vin}/list`, `v1/notifications/system/{vin}`.
+- `hazardLampStatus` in `lock-status` reads `off`. `gpsDirection` in `location` is 0.0, as on the 2021 car.
+
+`v1/cars/{vin}/trips` is not in version 4.0.0 of the app, so the server has paths that the app does not show.
+
 ### Read, tested, not available
 
 403: `res-state`, `hvac-settings`, `hvac-sessions`, `hvac-history`, `charges`, `charge-history`, `charge-mode`, `charging-settings`, `load-status` (BFF). 404: `alerts`, `ev-settings`, service due date (maintenance host). 501: `notification-settings`. The paths the app declares under `nissan/route-planner/v1/users/{userId}/cars/{uuid}/` on the BFF (`route-plans/history`, `rp-search-history`, `rp-favorite-place`, `rp-favorite-route`, `rp-my-place`) answered 415 without a `Content-Type`; they were not tried again, and the last three hold home, work and favourite places. These are the climate, remote engine start and charging endpoints, which a car without the matching services does not get.

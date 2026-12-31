@@ -69,6 +69,7 @@
       "rear_left_door": {"name": "Porta traseira esquerda"},
       "rear_right_door": {"name": "Porta traseira direita"},
       "hatch": {"name": "Bagageira"},
+      "hazard_lamps": {"name": "Luzes de emergência"},
       "engine_hood": {"name": "Capô"},
       "climate_active": {"name": "Climatização"},
       "tyre_warning": {"name": "Aviso de pressão dos pneus"},

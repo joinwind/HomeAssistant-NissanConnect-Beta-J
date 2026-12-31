@@ -35,6 +35,8 @@ async def async_setup_entry(hass, config, async_add_entities):
             entities.append(WarningLampsEntity(coordinator, data[vehicle]))
         if data[vehicle].engine_hood is not None:
             entities.append(EngineHoodEntity(coordinator, data[vehicle]))
+        if data[vehicle].hazard_lamps in ('on', 'off'):
+            entities.append(HazardLampsEntity(coordinator, data[vehicle]))
         entities += [DoorEntity(coordinator, data[vehicle], door)
                      for door, status in data[vehicle].door_status.items() if status is not None]
 
@@ -102,6 +104,22 @@ class EngineHoodEntity(KamereonEntity, BinarySensorEntity):
     def is_on(self):
         hood = self.vehicle.engine_hood
         return None if hood not in ('open', 'closed') else hood == 'open'
+
+
+class HazardLampsEntity(KamereonEntity, BinarySensorEntity):
+    """On while the hazard lamps are flashing."""
+    _attr_device_class = BinarySensorDeviceClass.LIGHT
+    _attr_translation_key = "hazard_lamps"
+
+    @property
+    def icon(self):
+        """Return the icon."""
+        return 'mdi:hazard-lights'
+
+    @property
+    def is_on(self):
+        lamps = self.vehicle.hazard_lamps
+        return None if lamps not in ('on', 'off') else lamps == 'on'
 
 
 class DoorEntity(KamereonEntity, BinarySensorEntity):

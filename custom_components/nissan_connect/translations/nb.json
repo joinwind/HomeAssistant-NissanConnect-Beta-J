@@ -69,6 +69,7 @@
         "rear_left_door": {"name": "Dør bak til venstre"},
         "rear_right_door": {"name": "Dør bak til høyre"},
         "hatch": {"name": "Bagasjerom"},
+        "hazard_lamps": {"name": "Nødblink"},
         "engine_hood": {"name": "Panser"},
         "climate_active": {"name": "Klimaanlegg"},
         "tyre_warning": {"name": "Dekktrykkvarsel"},

@@ -69,6 +69,7 @@
         "rear_left_door": {"name": "Tür hinten links"},
         "rear_right_door": {"name": "Tür hinten rechts"},
         "hatch": {"name": "Kofferraum"},
+        "hazard_lamps": {"name": "Warnblinkanlage"},
         "engine_hood": {"name": "Motorhaube"},
         "climate_active": {"name": "Klimatisierung"},
         "tyre_warning": {"name": "Reifendruckwarnung"},
