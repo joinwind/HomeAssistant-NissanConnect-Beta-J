@@ -154,7 +154,7 @@ What the app asks for remote charging: on a CCS2 car, 895 (or 299 in one app set
 
 | Host | Path | Content |
 |---|---|---|
-| car | `v2/cars/{vin}/cockpit` | `fuelAutonomy`, `totalMileage`, `engineOilDrainingRange` (distance left to the next service), `dueMileage` (the odometer reading when it is due, not a distance: it is `totalMileage` + `engineOilDrainingRange` on all three cars) |
+| car | `v2/cars/{vin}/cockpit` | `fuelAutonomy`, `totalMileage`, `engineOilDrainingRange` (distance left to the next service; 65534 on a Leaf 2026 means no value, and `dueMileage` is then the odometer plus 65534), `dueMileage` (the odometer reading when it is due, not a distance: it is `totalMileage` + `engineOilDrainingRange` on all three cars) |
 | car | `v1/cars/{vin}/location` | position and time |
 | car | `v1/cars/{vin}/lock-status` | `lockStatus`, `doorStatus*`, `engineHoodStatus`, `hatchStatus`, `doorLockStatus*`, `trunkLockStatus`, `windowStatus*`, `sunroofStatus` (`invalid` when the car has none), `hazardLampStatus` |
 | car | `v1/cars/{vin}/hvac-status` | internal temperature, `hvacStatus`, `remoteEngineStatus`, seat and defrost controls |

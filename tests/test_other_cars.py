@@ -194,3 +194,35 @@ def test_zero_litres_with_range_left_is_unknown(requests_mock, cockpit, litres):
     vehicle.fetch_cockpit()
 
     assert vehicle.fuel_quantity == litres
+
+
+async def test_leaf_2026_has_no_engine_oil_sensors(requests_mock):
+    """65534 km is "no value", and Nissan adds it to the odometer (issue 2 of the fork)."""
+    vehicle = _car(requests_mock, LEAF_2026)
+    requests_mock.get(f"{CAR}v1/cars/TEST-VIN/cockpit", json={"data": {"attributes": {
+        "totalMileage": 4953, "engineOilDrainingRange": 65534, "dueMileage": 70487}}})
+
+    vehicle.fetch_cockpit()
+    entities = await _entities(vehicle)
+
+    assert "engine_oil_range" not in entities
+    assert "service_mileage" not in entities
+    assert "odometer" in entities
+    assert vehicle.total_mileage == 4953
+
+
+@pytest.mark.parametrize("cockpit, oil, due", [
+    ({"totalMileage": 1000, "engineOilDrainingRange": 18575, "dueMileage": 19575}, 18575, 19575),
+    ({"totalMileage": 90000, "engineOilDrainingRange": 10000, "dueMileage": 100000}, 10000, 100000),
+    ({"totalMileage": 1000, "engineOilDrainingRange": 65535, "dueMileage": 66535}, None, None),
+    ({"totalMileage": 1000, "dueMileage": 66534}, None, None),
+    ({"dueMileage": 100000}, None, 100000),
+    ({"totalMileage": 1000, "engineOilDrainingRange": 0, "dueMileage": 1000}, 0, 1000),
+    ({"totalMileage": 1000}, None, None)])
+def test_only_a_real_service_distance_is_kept(requests_mock, cockpit, oil, due):
+    vehicle = _car(requests_mock, QASHQAI)
+    requests_mock.get(f"{CAR}v1/cars/TEST-VIN/cockpit", json={"data": {"attributes": cockpit}})
+
+    vehicle.fetch_cockpit()
+
+    assert (vehicle.engine_oil_range, vehicle.due_mileage) == (oil, due)

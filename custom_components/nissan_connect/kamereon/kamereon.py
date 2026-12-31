@@ -48,6 +48,8 @@ FINAL_ACTION_STATUSES = ('COMPLETED', 'REJECTED', 'CANCELLED', 'TIMEOUT')
 COCKPIT_VERSIONS = ('v1', 'v2')
 
 REQUEST_TIMEOUT = 30
+# Sent as a distance in km when there is none: the end of a 16 bit number
+NO_DISTANCE = 65534
 
 # How many consecutive errored battery-status responses to tolerate from a
 # vehicle that does not advertise BATTERY_STATUS before giving up on the
@@ -1801,6 +1803,13 @@ class Vehicle:
         self.total_mileage = cockpit_data.get('totalMileage')
         self.due_mileage = cockpit_data.get('dueMileage')
         self.engine_oil_range = cockpit_data.get('engineOilDrainingRange')  # km
+        # A car without the value sends 65534, and Nissan adds it to the
+        # odometer to make the due mileage (Leaf 2026, issue 2 of the fork)
+        if (self.engine_oil_range or 0) >= NO_DISTANCE:
+            self.engine_oil_range = None
+        if (None not in (self.due_mileage, self.total_mileage)
+                and self.due_mileage - self.total_mileage >= NO_DISTANCE):
+            self.due_mileage = None
 
 
 class TripSummary:

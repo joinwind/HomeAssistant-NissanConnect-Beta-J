@@ -2,6 +2,11 @@
 
 The newest version is at the top.
 
+## 0.10.0-beta.14 (31 December 2026)
+
+- **Cars without an engine oil range, like the Leaf 2026, no longer get two wrong sensors.** They send 65534 km for "no value", and the service due mileage was that number added to the odometer. Found in the diagnostics file of [#2](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues/2).
+- If you already have the two sensors on such a car, they stay as "no longer provided" and you can delete them.
+
 ## 0.10.0-beta.13 (31 December 2026)
 
 - **First report from a Leaf 2026** (UK), thanks to [@FirstRulez](https://github.com/FirstRulez) ([#2](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues/2)): most sensors work.
