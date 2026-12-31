@@ -19,7 +19,7 @@ The owner writes in Italian. PRs, commits and the public documentation are in En
 
 ## Branches and PRs
 
-The fork's default branch (`joinwind/HomeAssistant-NissanConnect`) is **`joinwind-custom`**: upstream 0.10.0, all the PRs below, and the local additions. In HACS, add the fork as a custom repository (category Integration).
+The fork's default branch (`joinwind/HomeAssistant-NissanConnect-Beta-J`) is **`joinwind-custom`**: upstream 0.10.0, all the PRs below, and the local additions. In HACS, add the fork as a custom repository (category Integration). HACS will not install it while dan-r's NissanConnect is installed (it owns the `nissan_connect` folder), and will not remove dan-r's while the integration is set up in Devices & services (tried on 2026-12-31). In that case copy the files by hand, and do not install dan-r's updates from HACS: they would overwrite the additions.
 
 | PR (to dan-r) | Fork branch | Content |
 |---|---|---|
