@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nissan in Home Assistant: automazioni, dashboard e problemi comuni</title><meta name="description" content="Esempi pronti per la tua Nissan in Home Assistant: notifiche sul telefono, dashboard dell&#x27;auto, intervalli che non scaricano la batteria a 12 V e soluzioni ai problemi comuni di NissanConnect.">
+<link rel="canonical" href="https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/guida.html"><link rel="alternate" hreflang="en" href="https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/guide.html"><link rel="alternate" hreflang="it" href="https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/guida.html"><link rel="alternate" hreflang="x-default" href="https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/guide.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Nissan in Home Assistant: automazioni, dashboard e problemi comuni"><meta property="og:description" content="Esempi pronti per la tua Nissan in Home Assistant: notifiche sul telefono, dashboard dell&#x27;auto, intervalli che non scaricano la batteria a 12 V e soluzioni ai problemi comuni di NissanConnect."><meta property="og:url" content="https://joinwind.github.io/HomeAssistant-NissanConnect-Beta-J/guida.html">
+<style>:root{color-scheme:light dark;--bg:#fbfbfa;--fg:#1c2430;--mut:#5a6675;--line:#dcdfe3;--acc:#0b63a5;--on:#fff;--code:#f1f3f5}
+pre{overflow-x:auto;background:var(--code);border:1px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;font:14px/1.5 ui-monospace,Menlo,monospace}code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+@media(prefers-color-scheme:dark){:root{--bg:#12161c;--fg:#e8ebef;--mut:#a0abb8;--line:#2d3540;--acc:#6cb6f0;--on:#0d1117;--code:#1a2029}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,sans-serif}
+main,header,footer{max-width:46rem;margin:auto;padding:0 1.25rem}header{padding-top:1.25rem;display:flex;justify-content:space-between;gap:1rem;color:var(--mut)}
+h1{font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.2;margin:2rem 0 1rem;text-wrap:balance}h2{font-size:1.4rem;margin:2.5rem 0 .6rem}h3{font-size:1.05rem;margin:1.4rem 0 .2rem}
+a{color:var(--acc)}.lead{font-size:1.15rem}.btn{display:inline-block;background:var(--acc);color:var(--on);padding:.65rem 1.1rem;border-radius:.4rem;text-decoration:none;font-weight:600;margin:.4rem .6rem .4rem 0}
+.alt{background:none;color:var(--acc);border:1px solid var(--acc)}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.5rem .8rem .5rem 0;border-bottom:1px solid var(--line)}
+footer{color:var(--mut);font-size:.9rem;border-top:1px solid var(--line);margin-top:3rem;padding-top:1rem;padding-bottom:2rem}</style></head><body>
+<header><a href="it.html">NissanConnect · Home Assistant</a><a href="guide.html" hreflang="en">English</a></header><main>
+<h1>Guide ed esempi</h1><p class="lead">Pronti da copiare, per l'<a href="it.html">integrazione NissanConnect per Home Assistant</a>.</p>
+<ul><li><a href="#phone">Notifiche sul telefono</a></li><li><a href="#dashboard">Una dashboard per l'auto</a></li><li><a href="#times">Quali intervalli scegliere</a></li><li><a href="#problems">Problemi comuni</a></li></ul><p><strong>Prima di copiare:</strong> negli esempi l'auto si chiama <code>qashqai</code> e i nomi delle entità sono in inglese. I tuoi possono essere diversi, soprattutto se usi Home Assistant in italiano: li trovi in <em>Impostazioni &gt; Dispositivi e servizi &gt; NissanConnect</em>, nella pagina della tua auto. Sostituiscili nel codice.</p><p>Per aggiungere un'automazione: <em>Impostazioni &gt; Automazioni &gt; Crea automazione</em>, poi il menu con tre puntini e <em>Modifica in YAML</em>. Per una scheda: modifica la dashboard, <em>Aggiungi scheda</em> e scegli <em>Manuale</em>.</p>
+<h2 id="phone">Notifiche sul telefono</h2><h3>Il comando è riuscito?</h3><p>Ti dice se luci, clacson o porte hanno funzionato, pochi secondi dopo il comando, anche quando lo mandi dall'app MyNISSAN. Servono le <a href="https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J#push-messages">notifiche push</a> attive e la versione 0.10.0-beta.16 o successiva.</p><pre><code>triggers:
+  - trigger: event
+    event_type: nissan_connect_push
+conditions:
+  - &quot;{{ trigger.event.data.kinds.actionType is defined }}&quot;
+  - &quot;{{ trigger.event.data.kinds.actionType != &#x27;WAKE_UP_VEHICLE&#x27; }}&quot;
+  - &quot;{{ trigger.event.data.kinds.actionStatus in [&#x27;COMPLETED&#x27;, &#x27;REJECTED&#x27;, &#x27;CANCELLED&#x27;] }}&quot;
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.il_tuo_telefono
+    data:
+      title: Nissan
+      message: &gt;-
+        {% set names = {
+          &#x27;HORN_LIGHTS&#x27;: &#x27;Luci o clacson&#x27;,
+          &#x27;LOCK_UNLOCK&#x27;: &#x27;Porte&#x27;,
+          &#x27;REFRESH_LOCATION&#x27;: &#x27;Posizione&#x27;} %}
+        {% set k = trigger.event.data.kinds %}
+        {{ names.get(k.actionType, k.actionType) }}:
+        {{ &#x27;fatto&#x27; if k.actionStatus == &#x27;COMPLETED&#x27; else &#x27;non riuscito&#x27; }}
+mode: queued</code></pre><h3>Auto non chiusa di sera</h3><p>Controlla alle 22:30. Il sensore è <em>on</em> quando l'auto <strong>non</strong> è chiusa a chiave.</p><pre><code>triggers:
+  - trigger: time
+    at: &quot;22:30:00&quot;
+conditions:
+  - condition: state
+    entity_id: binary_sensor.qashqai_doors_locked
+    state: &quot;on&quot;
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.il_tuo_telefono
+    data:
+      title: Nissan
+      message: L’auto non è chiusa a chiave</code></pre>
+<h2 id="dashboard">Una dashboard per l'auto</h2><h3>Autonomia, porte e mappa</h3><p>Usa solo schede già presenti in Home Assistant. Su un'auto elettrica usa <code>sensor.qashqai_battery_level</code> al posto dell'autonomia carburante.</p><pre><code>type: vertical-stack
+cards:
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: sensor.qashqai_fuel_range
+        name: Autonomia
+      - type: tile
+        entity: binary_sensor.qashqai_doors_locked
+        name: Porte
+      - type: tile
+        entity: sensor.qashqai_odometer
+        name: Chilometri
+      - type: tile
+        entity: sensor.qashqai_daily_distance
+        name: Oggi
+  - type: map
+    entities:
+      - device_tracker.qashqai_location
+    default_zoom: 15</code></pre><h3>Mostrare le porte solo se una è aperta</h3><p>Quando è tutto chiuso, la scheda sparisce.</p><pre><code>type: entity-filter
+entities:
+  - binary_sensor.qashqai_front_left_door
+  - binary_sensor.qashqai_front_right_door
+  - binary_sensor.qashqai_rear_left_door
+  - binary_sensor.qashqai_rear_right_door
+  - binary_sensor.qashqai_trunk
+conditions:
+  - condition: state
+    state: &quot;on&quot;
+card:
+  type: entities
+  title: Qualcosa è aperto</code></pre>
+<h2 id="times">Quali intervalli scegliere</h2><div class="wrap"><table><thead><tr><th>Opzione</th><th>Cosa fa</th><th>Consiglio</th></tr></thead><tbody><tr><td>Intervallo di aggiornamento</td><td>Legge i dati che Nissan ha già. L'auto non viene svegliata</td><td>10 minuti vanno bene. Con le notifiche push puoi salire a 15–30</td></tr><tr><td>Intervallo di polling</td><td><strong>Sveglia l'auto</strong> per chiedere dati nuovi</td><td>Lascia 0 (spento), per risparmiare la batteria a 12 V</td></tr><tr><td>Polling durante la ricarica</td><td>Per le auto elettriche: sveglia l'auto mentre si ricarica</td><td>15 minuti</td></tr><tr><td>Statistiche</td><td>Totali del giorno, del mese e dell'anno</td><td>60 minuti</td></tr></tbody></table></div><p>Le notifiche push sostituiscono gli aggiornamenti? No, lavorano insieme. Un messaggio arriva solo quando succede qualcosa: carburante, posizione e gomme possono cambiare senza.</p>
+<h2 id="problems">Problemi comuni</h2><h3>Credenziali non valide</h3><p>Controlla che la stessa email e la stessa password funzionino nell'app <strong>MyNISSAN</strong>. Gli account di altre app, come NissanConnect EV, e del Nord America non funzionano.</p><h3>Impossibile connettersi a Nissan</h3><p>Spesso i server di Nissan non rispondono per un po'. Riprova più tardi e controlla se l'app funziona.</p><h3>Mancano alcuni sensori</h3><p>Un sensore compare solo quando la tua auto manda quel dato, e alcuni arrivano più tardi, dopo un viaggio. Se l'app mostra qualcosa che in Home Assistant non c'è, <a href="https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues/new?template=car_report.yml">segnala la tua auto</a>.</p><h3>I dati sono vecchi</h3><p>Home Assistant mostra gli ultimi dati che l'auto ha mandato a Nissan, spesso dell'ultima volta che l'hai usata. Il pulsante <em>Aggiorna dati</em> sveglia l'auto e chiede dati nuovi. Non premerlo troppo spesso: usa la batteria a 12 V.</p><h3>Le notifiche push non partono</h3><p>Aspetta qualche minuto: Google rifiuta spesso i primi tentativi e l'integrazione riprova da sola. Serve Home Assistant 2025.6 o successivo. Nel file di diagnostica, <code>"connected": true</code> vuol dire che funziona.</p><h3>Non riesco a installarla, ho l'integrazione di dan-r</h3><p>Le due non si possono installare insieme. Segui la <a href="https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J#switching-from-the-original-integration">guida per il passaggio</a>.</p><p>Non hai risolto? <a href="https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/discussions">Chiedi nelle discussioni</a> o <a href="https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues">apri una issue</a>, anche in italiano. Il file di diagnostica aiuta molto: nasconde password, telaio e posizione, ma controllalo prima di condividerlo.</p>
+</main><footer><p>Progetto non ufficiale, non legato a Nissan. Nissan, Qashqai, Ariya e Leaf sono marchi del rispettivo proprietario. Basato sull'<a href="https://github.com/dan-r/HomeAssistant-NissanConnect">integrazione di dan-r</a>.</p></footer></body></html>
