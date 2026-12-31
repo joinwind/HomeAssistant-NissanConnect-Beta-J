@@ -184,6 +184,11 @@ def test_the_library_is_not_in_the_manifest():
     assert not [r for r in manifest["requirements"] if "firebase" in r]
 
 
+def test_requirements_txt_has_the_same_version():
+    lines = Path(__file__).parents[1].joinpath("requirements.txt").read_text().splitlines()
+    assert set(push.REQUIREMENTS) <= set(lines)
+
+
 async def test_connects_again_when_the_library_gives_up(listener, monkeypatch):
     first, second = FakeClient(), FakeClient()
     clients = [first, second]

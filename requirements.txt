@@ -1,2 +1,6 @@
 requests
 requests-oauthlib>=2.0.0,<3
+
+# Only for the push messages. Home Assistant installs it when the option is
+# turned on. Do not add it to manifest.json: it needs Home Assistant 2025.6
+firebase-messaging>=0.4.5,<0.5
