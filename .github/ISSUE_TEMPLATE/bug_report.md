@@ -3,7 +3,7 @@ name: Bug report
 about: Create a report to help us improve
 title: ''
 labels: bug
-assignees: dan-r
+assignees: joinwind
 
 ---
 
@@ -24,6 +24,9 @@ Attach the file from Settings > Devices & services > NissanConnect > ⋮ > Downl
 
 **Home Assistant Version**
 Find this in Settings > About.
+
+**Car**
+Model, year and country.
 
 **Integration Version**
 Find this from HACS.

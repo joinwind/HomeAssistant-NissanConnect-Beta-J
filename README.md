@@ -29,6 +29,9 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 
 ### Latest news
 
+**31 December 2026, version 0.10.0-beta.2**
+- Issues are now open in this repository, and Home Assistant links to them. Nothing else changes from beta.1.
+
 **31 December 2026, version 0.10.0-beta.1**
 - First numbered version: updates are now offered only when a new version is published.
 - New **Last trip** sensor, with the single trips of the last 10 days.
@@ -166,7 +169,7 @@ An entity appears only if your car sends that data. **★** marks the ones added
 
 ## Reporting problems
 
-- **Something added by this fork:** write a comment in its pull request, from the table above. Issues are not enabled in this repository.
+- **Something added by this fork:** open an [issue here](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues).
 - **Something that also happens with the original integration:** open an [issue in the original project](https://github.com/dan-r/HomeAssistant-NissanConnect/issues). Please do not report there problems that you only see with this fork.
 
 It helps to attach the diagnostics: *Settings > Devices & services > NissanConnect > ⋮ > Download diagnostics*. Your email address, password, VIN, registration, nickname, location and the limits set in the app are removed from the file.
