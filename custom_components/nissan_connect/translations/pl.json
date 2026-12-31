@@ -63,6 +63,19 @@
     "issues": {},
     "entity": {
       "binary_sensor": {
+        "warning_lamps": {"name": "Kontrolki Ostrzegawcze"},
+        "engine_hood": {"name": "Maska Silnika"},
+        "climate_active": {"name": "Klimatyzacja"},
+        "tyre_warning": {"name": "Ostrzeżenie o Ciśnieniu w Oponach"},
+        "window_fl": {"name": "Okno Przednie Lewe"},
+        "window_fr": {"name": "Okno Przednie Prawe"},
+        "window_rl": {"name": "Okno Tylne Lewe"},
+        "window_rr": {"name": "Okno Tylne Prawe"},
+        "door_lock_driver": {"name": "Zamek Drzwi Kierowcy"},
+        "door_lock_passenger": {"name": "Zamek Drzwi Pasażera"},
+        "door_lock_rear_left": {"name": "Zamek Drzwi Tylnych Lewych"},
+        "door_lock_rear_right": {"name": "Zamek Drzwi Tylnych Prawych"},
+        "door_lock_trunk": {"name": "Zamek Bagażnika"},
         "charging": {
           "name": "Ładowanie"
         },
@@ -98,6 +111,28 @@
         }
       },
       "sensor": {
+        "last_notification": {"name": "Ostatnie Powiadomienie"},
+        "last_trip": {"name": "Ostatnia Trasa"},
+        "daily_duration": {"name": "Dzienny Czas Jazdy"},
+        "daily_fuel": {"name": "Dzienne Zużycie Paliwa"},
+        "daily_consumption": {"name": "Dzienne Średnie Spalanie"},
+        "daily_speed": {"name": "Dzienna Średnia Prędkość"},
+        "monthly_duration": {"name": "Miesięczny Czas Jazdy"},
+        "monthly_fuel": {"name": "Miesięczne Zużycie Paliwa"},
+        "monthly_consumption": {"name": "Miesięczne Średnie Spalanie"},
+        "monthly_speed": {"name": "Miesięczna Średnia Prędkość"},
+        "service_mileage": {"name": "Przebieg Następnego Przeglądu"},
+        "location_updated": {"name": "Aktualizacja Lokalizacji"},
+        "lock_updated": {"name": "Aktualizacja Drzwi"},
+        "hvac_updated": {"name": "Aktualizacja Temperatury"},
+        "tyre_pressure_fl": {"name": "Ciśnienie w Oponie Przedniej Lewej"},
+        "tyre_pressure_fr": {"name": "Ciśnienie w Oponie Przedniej Prawej"},
+        "tyre_pressure_rl": {"name": "Ciśnienie w Oponie Tylnej Lewej"},
+        "tyre_pressure_rr": {"name": "Ciśnienie w Oponie Tylnej Prawej"},
+        "engine_oil_range": {"name": "Zasięg (Olej Silnikowy)"},
+        "speed_limit": {"name": "Limit Prędkości"},
+        "curfew": {"name": "Godziny Zakazu Jazdy"},
+        "area_restrictions": {"name": "Limity Obszaru"},
         "battery_level": {
           "name": "Poziom Naładowania Akumulatora"
         },

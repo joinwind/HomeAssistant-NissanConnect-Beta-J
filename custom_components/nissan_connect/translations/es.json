@@ -63,6 +63,19 @@
     "issues": {},
     "entity": {
         "binary_sensor": {
+            "warning_lamps": {"name": "Testigos de advertencia"},
+            "engine_hood": {"name": "Capó"},
+            "climate_active": {"name": "Climatización"},
+            "tyre_warning": {"name": "Aviso de presión de neumáticos"},
+            "window_fl": {"name": "Ventanilla delantera izquierda"},
+            "window_fr": {"name": "Ventanilla delantera derecha"},
+            "window_rl": {"name": "Ventanilla trasera izquierda"},
+            "window_rr": {"name": "Ventanilla trasera derecha"},
+            "door_lock_driver": {"name": "Cierre de la puerta del conductor"},
+            "door_lock_passenger": {"name": "Cierre de la puerta del acompañante"},
+            "door_lock_rear_left": {"name": "Cierre de la puerta trasera izquierda"},
+            "door_lock_rear_right": {"name": "Cierre de la puerta trasera derecha"},
+            "door_lock_trunk": {"name": "Cierre del maletero"},
             "charging": {
                 "name": "Cargando"
             },
@@ -98,6 +111,28 @@
             }
         },
         "sensor": {
+            "last_notification": {"name": "Última notificación"},
+            "last_trip": {"name": "Último viaje"},
+            "daily_duration": {"name": "Tiempo de conducción diario"},
+            "daily_fuel": {"name": "Combustible consumido diario"},
+            "daily_consumption": {"name": "Consumo medio diario"},
+            "daily_speed": {"name": "Velocidad media diaria"},
+            "monthly_duration": {"name": "Tiempo de conducción mensual"},
+            "monthly_fuel": {"name": "Combustible consumido mensual"},
+            "monthly_consumption": {"name": "Consumo medio mensual"},
+            "monthly_speed": {"name": "Velocidad media mensual"},
+            "service_mileage": {"name": "Kilometraje de la próxima revisión"},
+            "location_updated": {"name": "Ubicación actualizada"},
+            "lock_updated": {"name": "Puertas actualizadas"},
+            "hvac_updated": {"name": "Temperatura actualizada"},
+            "tyre_pressure_fl": {"name": "Presión del neumático delantero izquierdo"},
+            "tyre_pressure_fr": {"name": "Presión del neumático delantero derecho"},
+            "tyre_pressure_rl": {"name": "Presión del neumático trasero izquierdo"},
+            "tyre_pressure_rr": {"name": "Presión del neumático trasero derecho"},
+            "engine_oil_range": {"name": "Autonomía (aceite del motor)"},
+            "speed_limit": {"name": "Límite de velocidad"},
+            "curfew": {"name": "Horario restringido"},
+            "area_restrictions": {"name": "Límites de zona"},
             "battery_level": {
                 "name": "Nivel de bateria"
             },

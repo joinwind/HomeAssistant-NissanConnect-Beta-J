@@ -35,6 +35,8 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 - The limits set in the app are requested only when the car has one of those services active, so there are no more repeated warnings in the log.
 - The list of the latest notifications is no longer stored in the Home Assistant database.
 - The diagnostics file no longer contains the limits set in the app, which can hold the address of a zone. **Do not share files downloaded with an earlier version of this fork.**
+- The names of the new entities are translated into all eleven languages.
+- Danish and Norwegian now work: their files had codes that Home Assistant does not use (`dk` and `no` instead of `da` and `nb`).
 - API notes extended with reports from two more Qashqai owners.
 - The repository has a new name: `HomeAssistant-NissanConnect-Beta-J`. The old address redirects here.
 
@@ -154,7 +156,9 @@ It helps to attach the diagnostics: *Settings > Devices & services > NissanConne
 
 ## Translations
 
-The entities added by this fork have names in English and Italian only. The rest is also translated into Danish, Dutch, French, German, Norwegian, Polish, Portuguese, Russian and Spanish.
+English, Danish, Dutch, French, German, Italian, Norwegian, Polish, Portuguese, Russian and Spanish.
+
+Except for English and Italian, the names of the entities added by this fork were translated with the help of an AI assistant and not yet checked by native speakers. If something sounds wrong, please say so.
 
 ## Credits
 

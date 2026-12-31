@@ -63,6 +63,19 @@
     "issues": {},
     "entity": {
         "binary_sensor": {
+            "warning_lamps": {"name": "Контрольные лампы"},
+            "engine_hood": {"name": "Капот"},
+            "climate_active": {"name": "Климат-контроль"},
+            "tyre_warning": {"name": "Предупреждение о давлении в шинах"},
+            "window_fl": {"name": "Переднее левое окно"},
+            "window_fr": {"name": "Переднее правое окно"},
+            "window_rl": {"name": "Заднее левое окно"},
+            "window_rr": {"name": "Заднее правое окно"},
+            "door_lock_driver": {"name": "Замок двери водителя"},
+            "door_lock_passenger": {"name": "Замок двери пассажира"},
+            "door_lock_rear_left": {"name": "Замок задней левой двери"},
+            "door_lock_rear_right": {"name": "Замок задней правой двери"},
+            "door_lock_trunk": {"name": "Замок багажника"},
             "charging": {
                 "name": "Зарядка"
             },
@@ -98,6 +111,28 @@
             }
         },
         "sensor": {
+            "last_notification": {"name": "Последнее уведомление"},
+            "last_trip": {"name": "Последняя поездка"},
+            "daily_duration": {"name": "Время в пути за день"},
+            "daily_fuel": {"name": "Расход топлива за день"},
+            "daily_consumption": {"name": "Средний расход за день"},
+            "daily_speed": {"name": "Средняя скорость за день"},
+            "monthly_duration": {"name": "Время в пути за месяц"},
+            "monthly_fuel": {"name": "Расход топлива за месяц"},
+            "monthly_consumption": {"name": "Средний расход за месяц"},
+            "monthly_speed": {"name": "Средняя скорость за месяц"},
+            "service_mileage": {"name": "Пробег для следующего ТО"},
+            "location_updated": {"name": "Местоположение обновлено"},
+            "lock_updated": {"name": "Двери обновлены"},
+            "hvac_updated": {"name": "Температура обновлена"},
+            "tyre_pressure_fl": {"name": "Давление в передней левой шине"},
+            "tyre_pressure_fr": {"name": "Давление в передней правой шине"},
+            "tyre_pressure_rl": {"name": "Давление в задней левой шине"},
+            "tyre_pressure_rr": {"name": "Давление в задней правой шине"},
+            "engine_oil_range": {"name": "Запас хода (моторное масло)"},
+            "speed_limit": {"name": "Ограничение скорости"},
+            "curfew": {"name": "Запретное время"},
+            "area_restrictions": {"name": "Ограничения зоны"},
             "battery_level": {
                 "name": "Уровень заряда батареи"
             },

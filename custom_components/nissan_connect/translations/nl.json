@@ -63,6 +63,19 @@
     "issues": {},
     "entity": {
         "binary_sensor": {
+            "warning_lamps": {"name": "Waarschuwingslampjes"},
+            "engine_hood": {"name": "Motorkap"},
+            "climate_active": {"name": "Klimaatregeling"},
+            "tyre_warning": {"name": "Bandenspanningswaarschuwing"},
+            "window_fl": {"name": "Raam linksvoor"},
+            "window_fr": {"name": "Raam rechtsvoor"},
+            "window_rl": {"name": "Raam linksachter"},
+            "window_rr": {"name": "Raam rechtsachter"},
+            "door_lock_driver": {"name": "Vergrendeling bestuurdersportier"},
+            "door_lock_passenger": {"name": "Vergrendeling passagiersportier"},
+            "door_lock_rear_left": {"name": "Vergrendeling portier linksachter"},
+            "door_lock_rear_right": {"name": "Vergrendeling portier rechtsachter"},
+            "door_lock_trunk": {"name": "Vergrendeling kofferbak"},
             "charging": {
                 "name": "Laden"
             },
@@ -98,6 +111,28 @@
             }
         },
         "sensor": {
+            "last_notification": {"name": "Laatste melding"},
+            "last_trip": {"name": "Laatste rit"},
+            "daily_duration": {"name": "Dagelijkse rijtijd"},
+            "daily_fuel": {"name": "Dagelijks brandstofverbruik"},
+            "daily_consumption": {"name": "Dagelijks gemiddeld verbruik"},
+            "daily_speed": {"name": "Dagelijkse gemiddelde snelheid"},
+            "monthly_duration": {"name": "Maandelijkse rijtijd"},
+            "monthly_fuel": {"name": "Maandelijks brandstofverbruik"},
+            "monthly_consumption": {"name": "Maandelijks gemiddeld verbruik"},
+            "monthly_speed": {"name": "Maandelijkse gemiddelde snelheid"},
+            "service_mileage": {"name": "Kilometerstand bij volgende onderhoudsbeurt"},
+            "location_updated": {"name": "Locatie bijgewerkt"},
+            "lock_updated": {"name": "Deuren bijgewerkt"},
+            "hvac_updated": {"name": "Temperatuur bijgewerkt"},
+            "tyre_pressure_fl": {"name": "Bandenspanning linksvoor"},
+            "tyre_pressure_fr": {"name": "Bandenspanning rechtsvoor"},
+            "tyre_pressure_rl": {"name": "Bandenspanning linksachter"},
+            "tyre_pressure_rr": {"name": "Bandenspanning rechtsachter"},
+            "engine_oil_range": {"name": "Bereik (motorolie)"},
+            "speed_limit": {"name": "Snelheidslimiet"},
+            "curfew": {"name": "Avondklok"},
+            "area_restrictions": {"name": "Gebiedslimieten"},
             "battery_level": {
                 "name": "Batterijniveau"
             },

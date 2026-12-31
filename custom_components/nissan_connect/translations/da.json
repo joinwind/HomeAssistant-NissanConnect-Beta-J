@@ -63,6 +63,19 @@
     "issues": {},
     "entity": {
       "binary_sensor": {
+        "warning_lamps": {"name": "Advarselslamper"},
+        "engine_hood": {"name": "Motorhjelm"},
+        "climate_active": {"name": "Klimaanlæg"},
+        "tyre_warning": {"name": "Dæktryksadvarsel"},
+        "window_fl": {"name": "Vindue foran til venstre"},
+        "window_fr": {"name": "Vindue foran til højre"},
+        "window_rl": {"name": "Vindue bagtil til venstre"},
+        "window_rr": {"name": "Vindue bagtil til højre"},
+        "door_lock_driver": {"name": "Lås på førerdør"},
+        "door_lock_passenger": {"name": "Lås på passagerdør"},
+        "door_lock_rear_left": {"name": "Lås på venstre bagdør"},
+        "door_lock_rear_right": {"name": "Lås på højre bagdør"},
+        "door_lock_trunk": {"name": "Lås på bagagerum"},
         "charging": {
           "name": "Lader"
         },
@@ -98,6 +111,28 @@
         }
       },
       "sensor": {
+        "last_notification": {"name": "Seneste notifikation"},
+        "last_trip": {"name": "Seneste tur"},
+        "daily_duration": {"name": "Daglig køretid"},
+        "daily_fuel": {"name": "Dagligt brændstofforbrug"},
+        "daily_consumption": {"name": "Dagligt gennemsnitsforbrug"},
+        "daily_speed": {"name": "Daglig gennemsnitshastighed"},
+        "monthly_duration": {"name": "Månedlig køretid"},
+        "monthly_fuel": {"name": "Månedligt brændstofforbrug"},
+        "monthly_consumption": {"name": "Månedligt gennemsnitsforbrug"},
+        "monthly_speed": {"name": "Månedlig gennemsnitshastighed"},
+        "service_mileage": {"name": "Kilometerstand ved næste service"},
+        "location_updated": {"name": "Placering opdateret"},
+        "lock_updated": {"name": "Døre opdateret"},
+        "hvac_updated": {"name": "Temperatur opdateret"},
+        "tyre_pressure_fl": {"name": "Dæktryk foran til venstre"},
+        "tyre_pressure_fr": {"name": "Dæktryk foran til højre"},
+        "tyre_pressure_rl": {"name": "Dæktryk bagtil til venstre"},
+        "tyre_pressure_rr": {"name": "Dæktryk bagtil til højre"},
+        "engine_oil_range": {"name": "Rækkevidde (motorolie)"},
+        "speed_limit": {"name": "Hastighedsgrænse"},
+        "curfew": {"name": "Spærretid"},
+        "area_restrictions": {"name": "Områdegrænser"},
         "battery_level": {
           "name": "Batteri niveau"
         },

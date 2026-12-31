@@ -63,6 +63,19 @@
     "issues": {},
     "entity": {
       "binary_sensor": {
+        "warning_lamps": {"name": "Warnleuchten"},
+        "engine_hood": {"name": "Motorhaube"},
+        "climate_active": {"name": "Klimatisierung"},
+        "tyre_warning": {"name": "Reifendruckwarnung"},
+        "window_fl": {"name": "Fenster vorne links"},
+        "window_fr": {"name": "Fenster vorne rechts"},
+        "window_rl": {"name": "Fenster hinten links"},
+        "window_rr": {"name": "Fenster hinten rechts"},
+        "door_lock_driver": {"name": "Verriegelung Fahrertür"},
+        "door_lock_passenger": {"name": "Verriegelung Beifahrertür"},
+        "door_lock_rear_left": {"name": "Verriegelung Tür hinten links"},
+        "door_lock_rear_right": {"name": "Verriegelung Tür hinten rechts"},
+        "door_lock_trunk": {"name": "Verriegelung Kofferraum"},
         "charging": {
           "name": "Aufladen"
         },
@@ -98,6 +111,28 @@
         }
       },
       "sensor": {
+        "last_notification": {"name": "Letzte Benachrichtigung"},
+        "last_trip": {"name": "Letzte Fahrt"},
+        "daily_duration": {"name": "Fahrzeit (heute)"},
+        "daily_fuel": {"name": "Kraftstoffverbrauch (heute)"},
+        "daily_consumption": {"name": "Durchschnittsverbrauch (heute)"},
+        "daily_speed": {"name": "Durchschnittsgeschwindigkeit (heute)"},
+        "monthly_duration": {"name": "Fahrzeit (akt. Monat)"},
+        "monthly_fuel": {"name": "Kraftstoffverbrauch (akt. Monat)"},
+        "monthly_consumption": {"name": "Durchschnittsverbrauch (akt. Monat)"},
+        "monthly_speed": {"name": "Durchschnittsgeschwindigkeit (akt. Monat)"},
+        "service_mileage": {"name": "Kilometerstand bei nächster Wartung"},
+        "location_updated": {"name": "Standort aktualisiert"},
+        "lock_updated": {"name": "Türen aktualisiert"},
+        "hvac_updated": {"name": "Temperatur aktualisiert"},
+        "tyre_pressure_fl": {"name": "Reifendruck vorne links"},
+        "tyre_pressure_fr": {"name": "Reifendruck vorne rechts"},
+        "tyre_pressure_rl": {"name": "Reifendruck hinten links"},
+        "tyre_pressure_rr": {"name": "Reifendruck hinten rechts"},
+        "engine_oil_range": {"name": "Reichweite (Motoröl)"},
+        "speed_limit": {"name": "Geschwindigkeitslimit"},
+        "curfew": {"name": "Sperrzeit"},
+        "area_restrictions": {"name": "Gebietsgrenzen"},
         "battery_level": {
           "name": "Batteriestand"
         },
