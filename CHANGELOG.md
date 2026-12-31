@@ -2,6 +2,10 @@
 
 The newest version is at the top.
 
+## 0.10.0-beta.16 (31 December 2026)
+
+- The event `nissan_connect_push` now also has the result of a command, in `actionStatus`: for example `COMPLETED` or `REJECTED`. So an automation can tell you whether the command worked.
+
 ## 0.10.0-beta.15 (31 December 2026)
 
 - **Each push message now fires the event `nissan_connect_push`**, for your own automations, for example to be told on the phone. It says the kind of message, never its content. See [Push messages](README.md#push-messages), with an example.

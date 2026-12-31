@@ -50,7 +50,7 @@ RETRY_FIRST = 30
 RETRY_MAX = 3600
 
 # The only values looked at, and only if they look like the name of a kind
-KIND_FIELDS = ("actionType", "notificationKey", "ruleKey", "key", "type", "category")
+KIND_FIELDS = ("actionType", "actionStatus", "notificationKey", "ruleKey", "key", "type", "category")
 KIND = re.compile(r"[A-Za-z_.]{1,45}")
 
 

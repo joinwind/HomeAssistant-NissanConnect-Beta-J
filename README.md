@@ -219,7 +219,7 @@ actions:
       message: "{{ trigger.event.data.kinds.values() | join(', ') or 'Message of an unknown kind' }}"
 ```
 
-One command sends several messages.
+One command sends several messages. For a command, `kinds` has its `actionType`, for example `HORN_LIGHTS`, and its `actionStatus`: the app knows `CREATED`, `PENDING`, `COMPLETED`, `REJECTED` and `CANCELLED`, among others.
 
 ### Good to know
 

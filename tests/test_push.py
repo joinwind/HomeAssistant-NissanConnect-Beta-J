@@ -328,3 +328,13 @@ async def test_each_message_fires_an_event_without_its_content(hass, listener):
         {"kinds": {"ruleKey": "speed.infringement"}, "fields": ["ruleKey", "title"]},
         {"kinds": {}, "fields": ["key"]},
         {"kinds": {}, "fields": []}]
+
+
+async def test_the_event_has_the_result_of_a_command(hass, listener):
+    events = async_capture_events(hass, "nissan_connect_push")
+
+    listener._on_message({"data": {
+        "actionType": "HORN_LIGHTS", "actionStatus": "COMPLETED", "vin": "SECRET", "error": "SECRET"}})
+    await hass.async_block_till_done()
+
+    assert events[0].data["kinds"] == {"actionType": "HORN_LIGHTS", "actionStatus": "COMPLETED"}
