@@ -4,8 +4,10 @@ ENTITY_TYPES = ["binary_sensor", "sensor", "button", "climate", "device_tracker"
 
 CONF_REMOTE_LOCK = "remote_lock"
 CONF_UNLOCK_CODE = "unlock_code"
+CONF_PUSH = "push"
 
 DATA_VEHICLES = "vehicles"
+DATA_PUSH = "push_listener"
 DATA_COORDINATOR_FETCH = "coordinator_fetch"
 DATA_COORDINATOR_POLL = "coordinator_poll"
 DATA_COORDINATOR_STATISTICS = "coordinator_statistics"

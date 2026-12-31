@@ -195,6 +195,17 @@ Read once on the 2025 car. Nothing here adds data about the car.
 
 `v1/cars/{vin}/trips` is not in version 4.0.0 of the app, so the server has paths that the app does not show.
 
+### Push messages, tested on 31 December 2026
+
+The app receives them through Firebase Cloud Messaging. The registration is on the notifications server:
+
+- `PUT v1/fcm-token/users/{userId}` with `deviceType` (`android`), `projectName`, `fcmToken` and `deviceId` (the Firebase installation ID). Answers 201.
+- `DELETE v1/fcm-token/users/{userId}/device/{deviceId}` removes one device. Answers 200.
+
+With a second device registered, both the app and that device kept working. Whether the phone still shows the alerts was not checked.
+
+A message about a command has the fields `actionId`, `actionStatus`, `actionType`, `clientId`, `start`, `end`, `error`, `id`, `realm`, `responseData`, `title`, `userId` and `vin`. Each kind usually comes twice. Seen: `CREATE_SPEED_RESTRICTIONS`, `WAKE_UP_VEHICLE`, `REFRESH_LOCATION`, `HORN_LIGHTS`. Also in the app: `REFRESH_LOCK_STATUS`, `REFRESH_HVAC_STATUS`, `REFRESH_BATTERY_STATUS`, `LOCK_UNLOCK`, `HVAC_START`, `ENGINE_START`, `CHARGING_START`, `CHARGING_STOP`, and `CREATE_` or `DELETE_` with `SPEED_`, `CURFEW_` or `AREA_RESTRICTIONS`. The message of a real alert was not seen yet.
+
 ### Read, tested, not available
 
 403: `res-state`, `hvac-settings`, `hvac-sessions`, `hvac-history`, `charges`, `charge-history`, `charge-mode`, `charging-settings`, `load-status` (BFF). 404: `alerts`, `ev-settings`, service due date (maintenance host). 501: `notification-settings`. The paths the app declares under `nissan/route-planner/v1/users/{userId}/cars/{uuid}/` on the BFF (`route-plans/history`, `rp-search-history`, `rp-favorite-place`, `rp-favorite-route`, `rp-my-place`) answered 415 without a `Content-Type`; they were not tried again, and the last three hold home, work and favourite places. These are the climate, remote engine start and charging endpoints, which a car without the matching services does not get.

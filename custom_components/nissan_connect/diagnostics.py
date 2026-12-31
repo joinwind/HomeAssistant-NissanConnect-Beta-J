@@ -4,7 +4,7 @@ import enum
 
 from homeassistant.components.diagnostics import async_redact_data
 
-from .const import DOMAIN, DATA_VEHICLES, DATA_COORDINATOR_FETCH, DATA_COORDINATOR_POLL, DATA_COORDINATOR_STATISTICS
+from .const import DOMAIN, DATA_VEHICLES, DATA_COORDINATOR_FETCH, DATA_COORDINATOR_POLL, DATA_COORDINATOR_STATISTICS, DATA_PUSH
 
 # Credentials, and anything that identifies the owner, the car or where it is
 TO_REDACT = {
@@ -70,9 +70,14 @@ async def async_get_config_entry_diagnostics(hass, entry):
             ),
         }
 
+    listener = data.get(DATA_PUSH)
+
     return {
         "entry": async_redact_data(dict(entry.data), TO_REDACT),
         "coordinators": coordinators,
+        # Only the kinds and the names of the fields, never the content
+        "push": listener and {
+            "connected": listener.connected, "recent": list(listener.recent)},
         "vehicles": [
             async_redact_data(_vehicle_diagnostics(vehicle), TO_REDACT)
             for vehicle in data.get(DATA_VEHICLES, {}).values()

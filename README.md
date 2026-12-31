@@ -9,6 +9,9 @@ See your Nissan in Home Assistant: fuel or battery, position, doors, tyres, trip
 > - This is a **personal beta fork** of [dan-r/HomeAssistant-NissanConnect](https://github.com/dan-r/HomeAssistant-NissanConnect), with more sensors and support for recent cars. If you do not need them, use the original.
 > - It is unofficial and has no affiliation with Nissan. Nissan can change its service without notice.
 
+> [!IMPORTANT]
+> **New in 0.10.0-beta.11: push messages.** Until now Home Assistant could only ask Nissan for news every few minutes. It can now be told at once, like the app: on the tested car the new data was there 7 seconds after a command. It is experimental, off by default and needs one extra file: see [Push messages](#push-messages).
+
 ## What you can do
 
 - **See the state of the car:** fuel or battery, range, odometer, doors, windows, locks, tyre pressures, warning lamps and next service.
@@ -16,6 +19,7 @@ See your Nissan in Home Assistant: fuel or battery, position, doors, tyres, trip
 - **Find the car** on the map of Home Assistant.
 - **Send commands:** flash the lights, sound the horn and, on recent cars, [lock and unlock the doors](#remote-lock).
 - **Set the alerts of the app:** [speed limit, curfew and area](#setting-the-limits).
+- **Get the news in seconds** instead of minutes, with the [push messages](#push-messages) (experimental).
 
 What you get depends on the car: see the [full list of entities](#entities).
 
@@ -174,6 +178,37 @@ For the cars that have the speed, curfew and area alerts of the app. The actions
 - The alerts themselves are sent by Nissan to the app.
 - Tried on a Qashqai e-POWER 2026: Nissan listed each of the three limits 25 to 35 seconds later, and removed each one in about 6 seconds.
 
+### Push messages
+
+Nissan sends a message to its app when an alert comes or a command ends. With this option Home Assistant gets it too, and reads the new data right away. The normal updates go on as before, so nothing is lost if the messages stop.
+
+**Tested on one car**, a Qashqai e-POWER 2026: flashing the lights and setting a speed limit were received within seconds. A real speed, curfew or area alert was not seen yet.
+
+**What you need**
+
+- Home Assistant **2025.6 or later**. The library it uses (`firebase-messaging`) installs itself when you turn the option on. If you never do, it is not installed.
+- A file named `nissan_connect_push.json` in the configuration folder of Home Assistant, next to `configuration.yaml`. The messages travel through Google's Firebase service, and the file tells which project to listen to:
+
+  ```json
+  {
+    "project_id": "...",
+    "app_id": "...",
+    "api_key": "...",
+    "messaging_sender_id": "...",
+    "app_name": "..."
+  }
+  ```
+
+  **The values are not included here**, because they belong to the Nissan app. In the resources of the app they are called `project_id`, `google_app_id`, `google_api_key`, `gcm_defaultSenderId` and `fcm_app_name`. Please do not post them in the issues.
+
+**To turn it on**, open the options of the integration and choose *Receive Nissan's push messages*. The option shows only when the file is there and valid. The first registration can take a few minutes: Google often refuses the first attempts, and the integration tries again by itself.
+
+**Good to know before you do**
+
+- Home Assistant is added to your Nissan account as another device. The app kept working on the tested phone. Turning the option off, or deleting the integration, removes only that device.
+- This is not an official use of the service. Nissan can close it at any time.
+- The messages hold your VIN and user ID, and pass through Google as they do for the app. The integration uses them only as a bell: it does not store or log their content. The diagnostics file lists the kind of the last messages and the names of their fields.
+
 ### Good to know
 
 - **Internal temperature** is the last one the car measured, not the current one. On a Qashqai e-POWER 2026 it changes during a trip, and when you press *Update data*: with the car parked, the new value came about 20 seconds later. Locking or unlocking does not refresh it, and the car can send other data without it. So look at **Temperature updated** for its time, not at *Last updated*. Other cars may behave differently.
@@ -211,6 +246,7 @@ Most of the additions are open as pull requests to the original project.
 | **Doors and trunk** open or closed, **hazard lights** | only here; similar to [#170](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/170) by another author |
 | **Lock and unlock the doors** on recent cars, off by default | only here; similar to [#111](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/111) by another author, which works on a Patrol Y63 |
 | **Set the speed limit, curfew and area limits** from Home Assistant | only here |
+| **Push messages**: new data within seconds of an alert or a command | only here |
 | **Service due mileage**, climate control state, times of the latest location and door data | only here |
 
 [#189](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/189) fixes the unit tests of the original project.

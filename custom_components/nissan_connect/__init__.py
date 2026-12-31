@@ -5,6 +5,7 @@ from homeassistant.helpers import config_validation as cv, device_registry as dr
 from .kamereon import NCISession, NissanAuthError, redact_vin
 from .coordinator import KamereonFetchCoordinator, KamereonPollCoordinator, StatisticsCoordinator
 from .const import *
+from .push import async_start, async_unregister
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -22,8 +23,9 @@ async def async_update_listener(hass, entry):
     config = entry.data
     account_id = config['email']
 
-    # The lock entity comes and goes with its option
-    if bool(config.get(CONF_REMOTE_LOCK)) != hass.data[DOMAIN][account_id].get(CONF_REMOTE_LOCK, False):
+    # The lock entity and the push messages come and go with their options
+    if any(bool(config.get(option)) != hass.data[DOMAIN][account_id].get(option, False)
+           for option in (CONF_REMOTE_LOCK, CONF_PUSH)):
         await hass.config_entries.async_reload(entry.entry_id)
         return
 
@@ -78,6 +80,7 @@ async def async_setup_entry(hass, entry):
     data = hass.data[DOMAIN][account_id] = {
         DATA_VEHICLES: {},
         CONF_REMOTE_LOCK: bool(config.get(CONF_REMOTE_LOCK)),
+        CONF_PUSH: bool(config.get(CONF_PUSH)),
     }
 
     _LOGGER.info("Logging in to service")
@@ -134,6 +137,8 @@ async def async_setup_entry(hass, entry):
 
     entry.async_on_unload(entry.add_update_listener(async_update_listener))
 
+    data[DATA_PUSH] = await async_start(hass, entry, kamereon_session)
+
     return True
 
 
@@ -141,6 +146,11 @@ async def async_unload_entry(hass, entry):
     """Unload a config entry."""
 
     return await hass.config_entries.async_unload_platforms(entry, ENTITY_TYPES)
+
+
+async def async_remove_entry(hass, entry):
+    """Do not leave a registration behind when the integration is deleted."""
+    await async_unregister(hass, entry)
 
 
 async def async_migrate_entry(hass, config_entry) -> bool:

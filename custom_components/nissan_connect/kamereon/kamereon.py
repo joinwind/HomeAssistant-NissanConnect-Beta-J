@@ -473,6 +473,31 @@ class KamereonSession:
             _registry[USERS][self._user_id] = self
         return self._user_id
 
+    def register_push(self, token, device_id, app_name):
+        """Add this installation to the devices that get the push messages."""
+        self._push_request('PUT', '', json.dumps({
+            'deviceType': 'android',
+            'projectName': app_name,
+            'fcmToken': token,
+            'deviceId': device_id,
+        }))
+
+    def unregister_push(self, device_id):
+        """Remove only this installation. The phones keep their messages."""
+        self._push_request('DELETE', f'/device/{device_id}')
+
+    def _push_request(self, method, path, data=None):
+        resp = self.request(
+            method,
+            '{}v1/fcm-token/users/{}{}'.format(
+                self.settings['notifications_base_url'], self.user_id, path),
+            headers={'Content-Type': 'application/json'},
+            data=data,
+        )
+        # Already gone is as good as deleted
+        if not resp.ok and not (method == 'DELETE' and resp.status_code == 404):
+            raise RuntimeError(f'Push registration refused: HTTP {resp.status_code}')
+
     def fetch_vehicles(self):
         resp = self.request(
             'GET',

@@ -105,6 +105,7 @@ Ogni nuova funzione va con i suoi test, in un file nuovo (così non nascono conf
 - Possibili aggiunte alla documentazione (186): riepiloghi trimestrali assenti, sotto-funzioni dei servizi senza dati aggiuntivi.
 - Blocco e sblocco (`lock.py`, servizio 878): solo `ccsGen` 1, spento di serie, codice di sblocco facoltativo. Funziona sull'auto del proprietario, in entrambi i sensi (31 dicembre 2026). Mai inviare il comando senza un ok esplicito del proprietario.
 - Limiti impostati da Home Assistant (`services.py`): velocità, coprifuoco, area. Impostarli e rimuoverli funziona per tutti e tre sull'auto del proprietario; gli avvisi non sono ancora provati. Chiedere al proprietario prima di ogni prova.
+- Notifiche push (`push.py`, opzione `push`, spenta di default): ricevute sull'Home Assistant del proprietario dal 31 dicembre 2026. I valori del progetto push sono in `nissan_connect_push.json`, nella sua cartella di configurazione: **non metterli mai nel repository, nelle issue o nei log**. La libreria si installa durante l'uso e deve restare fuori da `manifest.json`: richiede protobuf 6, quindi Home Assistant 2025.6, e sulle versioni precedenti bloccherebbe tutta l'integrazione. Da fare: vedere un avviso vero e controllarne i campi nella diagnostica (`push` > `recent`), e verificare che il telefono riceva ancora gli avvisi.
 - Non fatto per scelta: invio destinazione all'auto (880).
 - Il dato delle spie è visto solo con tutte spente: il percorso "acceso" e il significato di `oilPressureSwitch` (vale 1 con tutto a posto) non sono confermati.
 

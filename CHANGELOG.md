@@ -2,6 +2,16 @@
 
 The newest version is at the top.
 
+## 0.10.0-beta.11 (31 December 2026)
+
+**An important step: Home Assistant can now receive the push messages of Nissan**, not only ask for news every few minutes.
+
+- New option, off by default and experimental: when an alert comes or a command ends, the new data is read right away. On a Qashqai e-POWER 2026 it was there 7 seconds after flashing the lights from the app. A real alert was not seen yet.
+- It needs a file with the push project of the app, which is not included: see [Push messages](README.md#push-messages). Without the file the option does not show, and nothing changes.
+- The library it needs installs itself, only when the option is on. It needs Home Assistant 2025.6 or later; the rest of the integration still works on earlier versions.
+- Turning the option off, or deleting the integration, removes the registration from your Nissan account.
+- The diagnostics file shows whether the connection is open and the kinds of the last messages, never their content.
+
 ## 0.10.0-beta.10 (31 December 2026)
 
 - Area limits: only the fields the app uses are sent. Nissan did not keep an area sent by beta.9.
