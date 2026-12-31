@@ -1,6 +1,7 @@
 {
   "domain": "nissan_connect",
   "name": "NissanConnect",
+  "categories": ["vehicles_transport.cars_evs"],
   "codeowners": [
     "@joinwind"
   ],

@@ -36,7 +36,7 @@ def mock_config():
 
 @pytest.fixture
 def mock_async_add_entities():
-    return AsyncMock()
+    return MagicMock()
 
 
 @pytest.mark.asyncio

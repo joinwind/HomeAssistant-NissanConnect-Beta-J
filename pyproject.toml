@@ -1,8 +1,5 @@
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-filterwarnings = [
-  "ignore::RuntimeWarning"
-]
 [tool.ruff.lint]
 # Pyflakes and syntax errors. The star imports of const and kamereon_const are
 # left alone for now.

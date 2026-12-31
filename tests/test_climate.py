@@ -26,7 +26,8 @@ def mock_coordinator():
 def mock_hass():
     hass = MagicMock()
     hass.async_add_executor_job = AsyncMock()
-    hass.async_create_task = AsyncMock()
+    # Close the coroutine, as nothing runs it
+    hass.async_create_task = MagicMock(side_effect=lambda coro: coro.close())
     return hass
 
 @pytest.fixture
