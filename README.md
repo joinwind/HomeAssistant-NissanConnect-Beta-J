@@ -204,6 +204,23 @@ The first registration can take a few minutes: Google often refuses the first at
 - If that happens, the new values can be put in a file named `nissan_connect_push.json` in the configuration folder, with the fields `project_id`, `app_id`, `api_key`, `messaging_sender_id` and `app_name`. Normally you do not need it.
 - The messages hold your VIN and user ID, and pass through Google as they do for the app. The integration uses them only as a bell: it does not store or log their content. The diagnostics file lists the kind of the last messages and the names of their fields.
 
+For your own automations, each message also fires the event `nissan_connect_push`. It says what kind of message it was, in `kinds`, and the names of its fields, never their content. This tells your phone about every message:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: nissan_connect_push
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.your_phone
+    data:
+      title: Nissan
+      message: "{{ trigger.event.data.kinds.values() | join(', ') or 'Message of an unknown kind' }}"
+```
+
+One command sends several messages.
+
 ### Good to know
 
 - **Internal temperature** is the last one the car measured, not the current one. On a Qashqai e-POWER 2026 it changes during a trip, and when you press *Update data*: with the car parked, the new value came about 20 seconds later. Locking or unlocking does not refresh it, and the car can send other data without it. So look at **Temperature updated** for its time, not at *Last updated*. Other cars may behave differently.

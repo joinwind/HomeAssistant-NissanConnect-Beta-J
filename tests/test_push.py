@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from homeassistant.requirements import RequirementsNotFound
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events
 
 from custom_components.nissan_connect import async_remove_entry, async_update_listener, push
 from custom_components.nissan_connect.config_flow import NissanConfigFlow
@@ -314,3 +314,17 @@ def test_the_real_client_survives_a_message_it_cannot_read(monkeypatch):
     monkeypatch.setattr(FcmPushClient, "_handle_data_message", MagicMock(side_effect=ValueError))
     client = push._create_client(None, PROJECT, None, lambda *_: None, None)
     client._handle_data_message(None)
+
+
+async def test_each_message_fires_an_event_without_its_content(hass, listener):
+    events = async_capture_events(hass, "nissan_connect_push")
+
+    listener._on_message({"data": {"ruleKey": "speed.infringement", "title": "SECRET"}})
+    listener._on_message({"data": {"key": "Via Roma 1, Milano"}})
+    listener._on_message(None)
+    await hass.async_block_till_done()
+
+    assert [event.data for event in events] == [
+        {"kinds": {"ruleKey": "speed.infringement"}, "fields": ["ruleKey", "title"]},
+        {"kinds": {}, "fields": ["key"]},
+        {"kinds": {}, "fields": []}]

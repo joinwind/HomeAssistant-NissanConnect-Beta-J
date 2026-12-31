@@ -2,6 +2,10 @@
 
 The newest version is at the top.
 
+## 0.10.0-beta.15 (31 December 2026)
+
+- **Each push message now fires the event `nissan_connect_push`**, for your own automations, for example to be told on the phone. It says the kind of message, never its content. See [Push messages](README.md#push-messages), with an example.
+
 ## 0.10.0-beta.14 (31 December 2026)
 
 - **Cars without an engine oil range, like the Leaf 2026, no longer get two wrong sensors.** They send 65534 km for "no value", and the service due mileage was that number added to the odometer. Found in the diagnostics file of [#2](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues/2).

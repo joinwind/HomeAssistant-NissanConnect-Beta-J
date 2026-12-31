@@ -38,6 +38,9 @@ PROJECT_FILE = "nissan_connect_push.json"
 # the whole integration would not start. Installed when the option is on.
 REQUIREMENTS = ["firebase-messaging>=0.4.5,<0.5"]
 
+# Fired at each message
+EVENT_PUSH = "nissan_connect_push"
+
 # A command sends several messages in a few seconds: read the data once
 REFRESH_DELAY = 3
 # An alert may reach the phone before it is in the list of the notifications
@@ -202,6 +205,8 @@ class PushListener:
         self.recent.append({
             "time": dt_util.utcnow().isoformat(), "kinds": kinds, "fields": sorted(data)})
         _LOGGER.debug("Push message: %s", kinds)
+        # For the automations: the same as in the diagnostics, never the content
+        self._hass.bus.async_fire(EVENT_PUSH, {"kinds": kinds, "fields": sorted(data)})
 
         # The messages about a command have an action, the alerts do not
         if "actionType" not in data and (self._alert is None or self._alert.done()):
