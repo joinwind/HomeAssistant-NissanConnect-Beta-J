@@ -104,7 +104,7 @@ Ogni nuova funzione va con i suoi test, in un file nuovo (così non nascono conf
 - Proporre le aggiunte locali non ancora inviate, una PR per voce, con lo stesso metodo senza conflitti (rinviato dal proprietario).
 - Possibili aggiunte alla documentazione (186): riepiloghi trimestrali assenti, sotto-funzioni dei servizi senza dati aggiuntivi.
 - Blocco e sblocco (`lock.py`, servizio 878): solo `ccsGen` 1, spento di serie, codice di sblocco facoltativo. Funziona sull'auto del proprietario, in entrambi i sensi (31 dicembre 2026). Mai inviare il comando senza un ok esplicito del proprietario.
-- Limiti impostati da Home Assistant (`services.py`): velocità, coprifuoco, area. Tutti e tre funzionano sull'auto del proprietario; la rimozione e gli avvisi non sono ancora provati. Chiedere al proprietario prima di ogni prova.
+- Limiti impostati da Home Assistant (`services.py`): velocità, coprifuoco, area. Impostarli e rimuoverli funziona per tutti e tre sull'auto del proprietario; gli avvisi non sono ancora provati. Chiedere al proprietario prima di ogni prova.
 - Non fatto per scelta: invio destinazione all'auto (880).
 - Il dato delle spie è visto solo con tutte spente: il percorso "acceso" e il significato di `oilPressureSwitch` (vale 1 con tutto a posto) non sono confermati.
 
