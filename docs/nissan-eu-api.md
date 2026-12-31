@@ -5,7 +5,7 @@ Notes for people who develop or test this integration: which servers the MyNISSA
 ## Where this comes from
 
 - **The app.** The numbers and names come from the string resources of the EU MyNISSAN Android app (version 4.0.0), which maps each service ID to a name (`uid_<id>_<name>`), and from the list of endpoint paths the app declares. Only names, numbers and paths are written here, no code.
-- **One car.** Everything marked "tested" was run against one car: Qashqai J12, model year 2025, e-POWER, EU (the API calls it `GASOLINE` / `ICE`). Other models may differ. Please add what you see on yours.
+- **One car.** Everything marked "tested" was run against one car: Qashqai J12 e-POWER of 2026, EU, which the API lists as model year 2025 (the API calls it `GASOLINE` / `ICE`). Other models may differ. Please add what you see on yours.
 - **Reports from other owners.** jmrplens (Qashqai J12 2021, petrol, EU, `ccsGen` 0, older service numbers) and paoloavezzano (Qashqai e-POWER 2023, EU) checked many of these on their cars. What they saw is marked "2021" and "2023" and collected in "Differences between cars".
 - **Nothing here is documented by Nissan.** It can change without notice.
 
@@ -39,7 +39,7 @@ The same path can exist on two hosts with different results. For example `cockpi
 
 ## Service IDs
 
-`GET v5/users/{userId}/cars` lists the services a car has, with `id` and `activationState`. Only `ACTIVATED` ones count. Older cars use small numbers with a name; recent ones (for example the Qashqai 2025 and the Patrol Y63) use the same list renumbered in the 800s and 900s, usually with no name. The renumbering keeps the order: old 7 → 871, 9 → 872, 10 → 873, 12 → 874, 15 → 875, 18 → 876, 27 → 878, 96 → 882, 97 → 883, 98 → 884, 101 → 885, 202 → 886, 235 → 891, 281 → 893, 282 → 894, 366 → 907.
+`GET v5/users/{userId}/cars` lists the services a car has, with `id` and `activationState`. Only `ACTIVATED` ones count. Older cars use small numbers with a name; recent ones (for example the Qashqai 2026 and the Patrol Y63) use the same list renumbered in the 800s and 900s, usually with no name. The renumbering keeps the order: old 7 → 871, 9 → 872, 10 → 873, 12 → 874, 15 → 875, 18 → 876, 27 → 878, 96 → 882, 97 → 883, 98 → 884, 101 → 885, 202 → 886, 235 → 891, 281 → 893, 282 → 894, 366 → 907.
 
 Names the app uses for the numbers that matter here (new numbering, then old where it exists):
 
@@ -207,9 +207,9 @@ Tested on the Qashqai: `hvac-start` with `cancel` gave 403. `lock-unlock` works,
 
 `lock-unlock`, read from the app 4.0.0: type `LockUnlock`, attributes `action` (`lock` or `unlock`) and `target` (`doors_hatch`).
 
-- `ccsGen` 1 (the cars with the renumbered services): both commands go out **without** `srp`. The owner of a Patrol Y63 reports that both work (dan-r #111), and both work on the Qashqai e-POWER 2025.
+- `ccsGen` 1 (the cars with the renumbered services): both commands go out **without** `srp`. The owner of a Patrol Y63 reports that both work (dan-r #111), and both work on the Qashqai e-POWER 2026.
 - Other platforms: an `srp` proof of the PIN is needed, bound to `{vin}/RLU/Lock` or `{vin}/RLU/Unlock` (dan-r #122).
-- To unlock on `ccsGen` 1, the app first wants the phone to be registered by email, but on combustion cars that have service 886 the command carries no `deviceId`. The server accepted `unlock` without `deviceId` on the Qashqai e-POWER 2025. Whether it needs some registered phone on the account was not tested.
+- To unlock on `ccsGen` 1, the app first wants the phone to be registered by email, but on combustion cars that have service 886 the command carries no `deviceId`. The server accepted `unlock` without `deviceId` on the Qashqai e-POWER 2026. Whether it needs some registered phone on the account was not tested.
 - Service 909 is about the route planner ("SRP" also means *smart route planner* in the app), not about the PIN.
 - The result is on another server: `GET v1/cars/{vin}/actions/status?actionId=...` on the action polling server, with `COMPLETED`, `REJECTED` or `CANCELLED` as final states.
 

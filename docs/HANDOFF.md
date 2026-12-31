@@ -8,7 +8,7 @@ Ultimo aggiornamento: 2026-12-19.
 
 ## Obiettivo
 
-L'integrazione Home Assistant `dan-r/HomeAssistant-NissanConnect` (EU, installata con HACS) dava pochi dati su una **Nissan Qashqai J12 2025 e-POWER** (l'API la chiama `GASOLINE` / `ICE`, `canGeneration` "C1A_HS EVO", gateway "AVN"). Il lavoro è stato:
+L'integrazione Home Assistant `dan-r/HomeAssistant-NissanConnect` (EU, installata con HACS) dava pochi dati su una **Nissan Qashqai J12 2026 e-POWER** (l'API indica l'anno modello 2025 e la chiama `GASOLINE` / `ICE`, `canGeneration` "C1A_HS EVO", gateway "AVN"). Il lavoro è stato:
 
 1. fare funzionare e ampliare l'integrazione per quest'auto;
 2. proporre ogni miglioria upstream con una PR separata;

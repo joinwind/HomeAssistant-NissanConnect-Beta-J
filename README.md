@@ -12,7 +12,7 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 
 | Addition | Pull request |
 |---|---|
-| **Recent cars** that list their services with new numbers (for example the Qashqai 2025): location, locks, horn and lights, temperature and trips are detected | [#180](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/180) |
+| **Recent cars** that list their services with new numbers (for example the Qashqai 2026): location, locks, horn and lights, temperature and trips are detected | [#180](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/180) |
 | **Tyre pressures** and tyre pressure warning | [#181](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/181) |
 | **Windows, lock of each door, trunk lock** and **engine oil range** | [#182](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/182) |
 | **Speed limit, curfew and area limits** set in the app | [#183](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/183) |
@@ -32,7 +32,7 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 ### Latest news
 
 **31 December 2026, version 0.10.0-beta.8**
-- **Lock and unlock the doors**, off by default: see [Remote lock](#remote-lock). Only for the recent cars that do it without the PIN of the app. **Works on a Qashqai e-POWER 2025**, both ways. Not tried on other cars with this integration.
+- **Lock and unlock the doors**, off by default: see [Remote lock](#remote-lock). Only for the recent cars that do it without the PIN of the app. **Works on a Qashqai e-POWER 2026**, both ways. Not tried on other cars with this integration.
 
 **31 December 2026, version 0.10.0-beta.7**
 - Yearly distance, trips, driving time and fuel used. They add up the monthly figures of Nissan since 1 January, because the yearly summary of Nissan stopped halfway on one car.
@@ -89,12 +89,12 @@ I own **one car**, so I cannot test the others. This is what is known today:
 
 | Car | State in this fork |
 |---|---|
-| Qashqai J12 e-POWER, 2025 | **Tested** every day |
+| Qashqai J12 e-POWER, 2026 (Nissan lists it as model year 2025) | **Tested** every day |
 | Qashqai J12 petrol 2021, Qashqai e-POWER 2023 | **Partly tested**: their owners checked parts of the same data, see the [differences between the cars](docs/nissan-eu-api.md#differences-between-cars) |
 | Leaf 2022, Ariya, X-Trail 2024, Juke 2021, Micra EV 2025 | Tested by others with the **original integration**, not with this fork |
 | Leaf 2026 | **Expected, not tested**: battery level, range and charging, from the reports in [#137](https://github.com/dan-r/HomeAssistant-NissanConnect/issues/137) and [#170](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/170) |
 | Townstar EV | **Expected, not tested**: battery level, range and charging, from [#110](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/110) |
-| Other recent cars with renumbered services (Qashqai 2026, Ariya 2025 or later, Patrol Y63) | **Expected, not tested**: location, locks, trips. The climate command of the Patrol is not included |
+| Other recent cars with renumbered services (other Qashqai, Ariya 2025 or later, Patrol Y63) | **Expected, not tested**: location, locks, trips. The climate command of the Patrol is not included |
 
 Known limit: on the Micra EV "Charging" can stay unknown, because Nissan sends the same code while the car charges and while it does not ([#187](https://github.com/dan-r/HomeAssistant-NissanConnect/issues/187)).
 
@@ -202,7 +202,7 @@ Turn on *Lock and unlock the doors* in the options of the integration. The lock 
 
 - **Whoever controls your Home Assistant can open the car.** Turn it on only if you need it, and think twice before you expose the lock to voice assistants or put unlocking in an automation.
 - **Unlock code**, optional: Home Assistant asks for it to unlock. It protects the button, not the server: an administrator of Home Assistant can change it.
-- In the app, a phone must be registered by email before it can unlock. The command itself does not carry the phone on these cars, so the integration does not register anything. On a Qashqai e-POWER 2025 Nissan accepted both commands this way; on another car it could refuse them.
+- In the app, a phone must be registered by email before it can unlock. The command itself does not carry the phone on these cars, so the integration does not register anything. On a Qashqai e-POWER 2026 Nissan accepted both commands this way; on another car it could refuse them.
 - Expect to wait: on that car the confirmation took 30 seconds to unlock and 7 to lock.
 - A command is sent once and never repeated. The lock shows the state that Nissan reports, and gives an error if the car refuses or does not confirm.
 
