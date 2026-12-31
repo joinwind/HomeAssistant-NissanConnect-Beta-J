@@ -60,10 +60,7 @@ def _area_parameters(hass, data):
         "type": "circle",
         "inclusive": data["alert_when"] == "outside",
         "firstLatitude": float(latitude),
-        "firstLatitudeMode": "north" if latitude >= 0 else "south",
         "firstLongitude": float(longitude),
-        "firstLongitudeMode": "east" if longitude >= 0 else "west",
-        "firstLocationType": "wgs84",
         "firstAddress": zone.name,
         "radius": float(data["radius"] * 1000),
     }
@@ -98,8 +95,12 @@ def _find_vehicle(hass, device_id):
 
 
 async def _run(hass, vehicle, coordinator, job):
+    def one_at_a_time():
+        with vehicle.one_restriction_change():
+            return job()
+
     try:
-        confirmed = await hass.async_add_executor_job(job)
+        confirmed = await hass.async_add_executor_job(one_at_a_time)
     except NissanAuthError:
         raise
     except Exception as error:

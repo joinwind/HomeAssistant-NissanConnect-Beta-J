@@ -1,5 +1,7 @@
 """Setting and removing the limits of the app from Home Assistant."""
+import asyncio
 from pathlib import Path
+from time import sleep as real_sleep
 from unittest.mock import MagicMock
 
 import pytest
@@ -141,9 +143,46 @@ async def test_an_area_around_a_zone(hass, nissan, alert_when, inclusive):
     await _call(hass, "set_area_limit", zone="zone.test", radius=5, alert_when=alert_when)
 
     assert nissan.sent[0]["parameters"] == {
-        "type": "circle", "inclusive": inclusive, "firstLatitude": 1.5, "firstLatitudeMode": "north",
-        "firstLongitude": -2.5, "firstLongitudeMode": "west", "firstLocationType": "wgs84",
+        "type": "circle", "inclusive": inclusive, "firstLatitude": 1.5, "firstLongitude": -2.5,
         "firstAddress": "Test", "radius": 5000.0}
+
+
+async def test_fields_the_app_does_not_send_are_left_out(hass, nissan):
+    """Nissan did not keep an area sent with the modes of its position."""
+    hass.states.async_set("zone.test", "0", {
+        "latitude": 1.5, "longitude": 2.5, "friendly_name": "Test"})
+    nissan.limits["areaRestrictions"] = [{
+        "id": 1, "name": "Old", "status": "x",
+        "parameters": {"radius": 1000.0, "firstLatitudeMode": "north", "secondCountry": ""}}]
+
+    await _call(hass, "set_area_limit", zone="zone.test", radius=5, alert_when="outside")
+
+    assert set(nissan.sent[0]) == {"id", "name", "emoji", "popup", "enable", "cyclic",
+                                   "startDate", "endDate", "parameters"}
+    assert nissan.sent[0]["name"] == "Old"
+    assert set(nissan.sent[0]["parameters"]) == {
+        "type", "inclusive", "firstLatitude", "firstLongitude", "firstAddress", "radius"}
+
+
+async def test_two_changes_wait_for_each_other(hass, nissan, monkeypatch):
+    """The second one must go out after Nissan has confirmed the first."""
+    events = []
+    monkeypatch.setattr(nissan.vehicle, "set_restriction",
+                        lambda kind, *_: events.append(f"send {kind}"))
+
+    def confirm(kind, *_):
+        real_sleep(0.05)
+        events.append(f"confirmed {kind}")
+        return True
+
+    monkeypatch.setattr(nissan.vehicle, "wait_for_restriction", confirm)
+    await asyncio.gather(
+        _call(hass, "set_speed_limit", speed=100),
+        _call(hass, "set_curfew", allowed_from="06:00", allowed_to="23:00"))
+
+    assert events in (
+        ["send speed", "confirmed speed", "send curfew", "confirmed curfew"],
+        ["send curfew", "confirmed curfew", "send speed", "confirmed speed"])
 
 
 async def test_an_unknown_zone_sends_nothing(hass, nissan):

@@ -32,8 +32,13 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 
 ### Latest news
 
+**31 December 2026, version 0.10.0-beta.10**
+- Area limits: only the fields the app uses are sent. Nissan did not keep an area sent by beta.9. Not confirmed on a car yet.
+- Two changes of the limits sent together now wait for each other.
+- The speed limit and the curfew work on a Qashqai e-POWER 2026.
+
 **31 December 2026, version 0.10.0-beta.9**
-- **Set the speed limit, the curfew and the area limits** from Home Assistant, with four new actions: see [Setting the limits](#setting-the-limits). **Not tried on a car yet.**
+- **Set the speed limit, the curfew and the area limits** from Home Assistant, with four new actions: see [Setting the limits](#setting-the-limits).
 
 **31 December 2026, version 0.10.0-beta.8**
 - **Lock and unlock the doors**, off by default: see [Remote lock](#remote-lock). Only for the recent cars that do it without the PIN of the app. **Works on a Qashqai e-POWER 2026**, both ways. Not tried on other cars with this integration.
@@ -222,7 +227,7 @@ For the cars that have the speed, curfew and area alerts of the app. The actions
 | `nissan_connect.remove_limit` | Removes one of them |
 
 - An existing limit with the same number is replaced, also when it was made in the app.
-- The change is read back from Nissan. If it does not show within a minute, the action gives an error.
+- The change is read back from Nissan. If it does not show within a minute and a half, the action gives an error.
 - Nissan keeps the hours of the curfew in UTC, so they may move by one hour when daylight saving time changes. Set the curfew again then.
 - For an area, Nissan receives the position and the name of the zone, as when you set it in the app.
 - The alerts themselves are sent by Nissan to the app.

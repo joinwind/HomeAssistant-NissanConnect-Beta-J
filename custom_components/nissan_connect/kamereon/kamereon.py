@@ -619,6 +619,8 @@ class Vehicle:
         self.engine_oil_range = None
         self._health_answers = None
         self.restrictions = None
+        # The car takes one change of the limits at a time
+        self._restrictions_lock = threading.Lock()
         # Without one of these services the limits answer 403 on every update
         self.restrictions_available = any(
             str(u.get('id')) in RESTRICTION_SERVICES and u.get('activationState') == 'ACTIVATED'
@@ -1038,11 +1040,14 @@ class Vehicle:
             'startDate': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
             # Like the app: ten years, without the 29th of February
             'endDate': (now + datetime.timedelta(days=3650)).strftime('%Y-%m-%dT%H:%M:%SZ'),
-            **{name: value for name, value in current.items() if value is not None},
             'id': number,
             'enable': enable,
-            'parameters': {**(current.get('parameters') or {}), **parameters},
+            'parameters': parameters,
         }
+        # Only the fields the app sends: Nissan lists more of them
+        for name in ('name', 'emoji', 'popup', 'cyclic', 'startDate', 'endDate'):
+            if current.get(name) is not None:
+                item[name] = current[name]
         if cyclic is not None:
             item['cyclic'] = cyclic
         if kind == 'curfew':
@@ -1083,7 +1088,11 @@ class Vehicle:
                 return item
         return None
 
-    def wait_for_restriction(self, kind, number, expected=None, timeout=60, interval=5):
+    def one_restriction_change(self):
+        """A context in which no other change of the limits can start."""
+        return self._restrictions_lock
+
+    def wait_for_restriction(self, kind, number, expected=None, timeout=90, interval=5):
         """Whether Nissan lists the limit as expected, or no longer if None."""
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:

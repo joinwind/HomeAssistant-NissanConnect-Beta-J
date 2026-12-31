@@ -104,7 +104,7 @@ Every new feature comes with its own tests, in a new file (so there are no confl
 - Propose the local additions not yet sent, one PR each, with the same no-conflict method (postponed by the owner).
 - Possible additions to the documentation (186): no quarterly summaries, service sub-features carry no extra data.
 - Lock and unlock (`lock.py`, service 878): only `ccsGen` 1, off by default, optional unlock code. Works on the owner's car, both ways (31 December 2026). Never send the command without the owner's explicit approval.
-- Limits set from Home Assistant (`services.py`): speed, curfew, area. Not tried on the car yet; ask the owner before each test.
+- Limits set from Home Assistant (`services.py`): speed, curfew, area. Speed and curfew work on the owner's car, the area is not confirmed; ask the owner before each test.
 - Not done by choice: send-destination to the car (880).
 - Warning lamps have only been seen all off: the "on" path and the meaning of `oilPressureSwitch` (it is 1 when everything is fine) are unconfirmed.
 
