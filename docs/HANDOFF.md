@@ -62,7 +62,7 @@ La Qashqai **non dichiara** 882, 907, 922, 896: quindi niente clima né avvio da
 
 ### Dati disponibili su quest'auto
 
-Posizione, serrature e porte, finestrini, cofano, pressioni gomme (in millibar), autonomia olio, spie (18), limiti, notifiche, storico viaggi (giorno, mese, anno), temperatura interna (aggiornata solo quando l'auto si sveglia), chilometri e tagliando. **Non disponibili:** clima/motore da remoto, scadenza servizi, data del tagliando (404), costi per viaggio (servono i prezzi impostati nell'app), riepiloghi trimestrali (errore 400), carica (non è un'auto elettrica). `co2Saving` nello storico non è affidabile.
+Posizione, serrature e porte, finestrini, cofano, pressioni gomme (in millibar), autonomia olio, spie (18), limiti, notifiche, storico viaggi (giorno, mese, anno), temperatura interna (è l'ultima misura: cambia durante i viaggi e con il pulsante Aggiorna, non con i comandi delle porte né con ogni messaggio dell'auto), chilometri e tagliando. **Non disponibili:** clima/motore da remoto, scadenza servizi, data del tagliando (404), costi per viaggio (servono i prezzi impostati nell'app), riepiloghi trimestrali (errore 400), carica (non è un'auto elettrica). `co2Saving` nello storico non è affidabile.
 
 ## Sul Home Assistant del proprietario
 

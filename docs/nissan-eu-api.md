@@ -218,6 +218,7 @@ There are also endpoints that change the owner's settings (restrictions, reminde
 ## What the data looks like
 
 - Time stamps are UTC with a `Z`. The car reports its own time of the last contact in `lastUpdateTime`. It changes when the car is woken (the update button), not when the integration polls.
+- The internal temperature in `hvac-status` is the last measurement, with its own `lastUpdateTime`. Seen on the Qashqai e-POWER 2026: it is measured during trips, and after the refresh commands of the update button also with the car parked (11 °C, then 5 °C two hours later). `lock-unlock` and some of the messages the car sends by itself bring a newer lock status or location, but no new temperature.
 - Tyre pressures are in millibar (2520 is 2.52 bar).
 - `remoteEngineStatus` values in the app: 0 unavailable, 3 normal only, 6 wait pre-soak, 9 customer, 12 engine running. A parked car reported 6.
 - `health-status` and `vehicle-status` also answer without `canGen` (2021). `health-status` answers on the car adapter too, wrapped in `data.attributes`.

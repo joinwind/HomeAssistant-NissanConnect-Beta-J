@@ -62,7 +62,7 @@ The Qashqai **does not declare** 882, 907, 922, 896: so no remote climate or eng
 
 ### Data available on this car
 
-Location, locks and doors, windows, engine hood, tyre pressures (in millibar), engine oil range, warning lamps (18), limits, notifications, trip history (day, month, year), internal temperature (updated only when the car wakes up), mileage and service distance. **Not available:** remote climate/engine, service expiry, service due date (404), per-trip costs (they need the fuel price set in the app), quarterly summaries (error 400), charging (it is not an electric car). `co2Saving` in the trip history is not reliable.
+Location, locks and doors, windows, engine hood, tyre pressures (in millibar), engine oil range, warning lamps (18), limits, notifications, trip history (day, month, year), internal temperature (the last measurement: it changes during trips and with the update button, not with lock commands nor with every message of the car), mileage and service distance. **Not available:** remote climate/engine, service expiry, service due date (404), per-trip costs (they need the fuel price set in the app), quarterly summaries (error 400), charging (it is not an electric car). `co2Saving` in the trip history is not reliable.
 
 ## On the owner's Home Assistant
 
