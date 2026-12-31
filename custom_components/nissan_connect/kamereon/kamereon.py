@@ -487,6 +487,10 @@ class Vehicle:
         self._cockpit_version = None
         self._battery_status_supported = True
         self._battery_status_errors = 0
+        self._battery_version = None
+        # The numbers as Nissan sends them, for the diagnostics file
+        self.charging_status_raw = None
+        self.plug_status_raw = None
         
         self.user_id = user_id
         self.vin = data['vin'].upper()
@@ -540,6 +544,12 @@ class Vehicle:
                     self.features.append(feature)
             if found:
                 _LOGGER.debug("Features from renumbered catalog: %s", found)
+        # The renumbered catalog has no number for the battery. Whether Nissan
+        # lists the service decides how an error is handled, see
+        # fetch_battery_status.
+        self._battery_declared = Feature.BATTERY_STATUS in self.features
+        if self.is_electric and not self._battery_declared:
+            self.features.append(Feature.BATTERY_STATUS)
         self.nickname = data.get('nickname')
         self.phase = data.get('phase')
         self.picture_url = data.get('pictureURL')
@@ -1220,35 +1230,85 @@ class Vehicle:
                 self.vin[-3:], errors)
             self._battery_status_supported = False
 
+    @property
+    def is_electric(self):
+        """True for a battery electric car. An e-POWER is not one."""
+        return self.ice_or_ev == "EV" or self.energy == "ELECTRIC"
+
+    def _battery_versions(self):
+        """The battery-status versions to try, the most likely one first.
+
+        v1 can answer a recent electric car with zeros and no error, so
+        falling back when it fails is not enough: those start from v3.
+        """
+        model = (self.model_name or "").upper()
+        electric = Feature.BATTERY_STATUS in self.features
+        if electric and model == "TOWNSTAR":
+            versions = ["v2", "v3", "v1"]
+        elif ((electric and self.can_generation == "C1A_HS EVO")
+              or model in ("MICRA", "ARIYA")
+              or (self.model_code or "").upper().startswith("ZE2")):
+            versions = ["v3", "v2", "v1"]
+        else:
+            versions = ["v1", "v2", "v3"]
+        if self._battery_version is not None:
+            versions.remove(self._battery_version)
+            versions.insert(0, self._battery_version)
+        return versions
+
+    def _get_battery_status(self, version):
+        if version == "v3":
+            url = "{}v3/cars/{}/battery-status".format(self.session.settings['user_base_url'], self.vin)
+            if self.can_generation:
+                url += "?canGen={}".format(self.can_generation)
+        else:
+            url = "{}{}/cars/{}/battery-status".format(
+                self.session.settings['car_adapter_base_url'], version, self.vin)
+        return self._get(url, headers={'Content-Type': 'application/vnd.api+json'})
+
     def fetch_battery_status(self):
+        """Fetch the battery data from the version of the API this car serves.
+
+        The endpoint isn't just for EV's. ICE Nissans publish the range under
+        this! There is no obvious feature to qualify this, so we just suck it
+        and see. Another version is tried only when one is not served here.
+        """
         if not self._battery_status_supported:
             return
 
-        model = (self.model_name or "").upper()
-        if model == "MICRA" or model == "ARIYA":
-            self.fetch_battery_status_ariya()
-        else:
-            self.fetch_battery_status_leaf()
+        for version in self._battery_versions():
+            resp = self._get_battery_status(version)
+            try:
+                body = resp.json()
+            except ValueError:
+                if resp.status_code not in (404, 501):
+                    raise
+                body = {'errors': "HTTP {}".format(resp.status_code)}
+            if not self._version_unavailable(resp, body):
+                break
 
-    def fetch_battery_status_leaf(self):
-        """The battery-status endpoint isn't just for EV's. ICE Nissans publish the range under this!
-           There is no obvious feature to qualify this, so we just suck it and see."""
-        resp = self._get(
-            '{}v1/cars/{}/battery-status'.format(self.session.settings['car_adapter_base_url'], self.vin),
-            headers={'Content-Type': 'application/vnd.api+json'}
-        )
-        body = resp.json()
         if 'errors' in body:
-            if Feature.BATTERY_STATUS in self.features:
+            if self._battery_declared:
                 raise ValueError(body['errors'])
-            self._note_battery_status_error(body['errors'])
+            if self.is_electric:
+                # Not listed by Nissan: do without it, but keep asking
+                _LOGGER.debug("No battery data for #%s: %s", self.vin[-3:], body['errors'])
+            else:
+                self._note_battery_status_error(body['errors'])
             return
 
-        if not 'data' in body or not 'attributes' in body['data']:
+        if 'data' not in body or 'attributes' not in body['data']:
             return
 
         self._battery_status_errors = 0
+        self._battery_version = version
         battery_data = body['data']['attributes']
+        if version == "v1":
+            self._parse_battery_v1(battery_data)
+        else:
+            self._parse_battery_v2(battery_data)
+
+    def _parse_battery_v1(self, battery_data):
         self.battery_capacity = battery_data.get('batteryCapacity')  # kWh
         self.battery_level = battery_data.get('batteryLevel')  # %
         self.battery_temperature = battery_data.get('batteryTemperature')  # Fahrenheit?
@@ -1264,121 +1324,65 @@ class Vehicle:
         }
         self.range_hvac_off = battery_data.get('rangeHvacOff')
         self.range_hvac_on = battery_data.get('rangeHvacOn')
-
-        if 'lastUpdateTime' in battery_data:
-            self.battery_status_last_updated = datetime.datetime.fromisoformat(battery_data['lastUpdateTime'].replace('Z','+00:00'))
+        self._parse_battery_time('battery_status_last_updated', battery_data.get('lastUpdateTime'))
 
         # Everything below is EV-only
         if self.range_hvac_on is None and Feature.BATTERY_STATUS not in self.features:
             return
 
-        # A missing status is unknown, not "not charging"
-        charge, plug = battery_data.get('chargeStatus'), battery_data.get('plugStatus')
-        self.charging = None if charge is None else ChargingStatus(charge)
-        self.plugged_in = None if plug is None else PluggedStatus(plug)
-        if 'vehiclePlugTimestamp' in battery_data:
-            self.plugged_in_time = datetime.datetime.fromisoformat(battery_data['vehiclePlugTimestamp'].replace('Z','+00:00'))
-        if 'vehicleUnplugTimestamp' in battery_data:
-            self.unplugged_time = datetime.datetime.fromisoformat(battery_data['vehicleUnplugTimestamp'].replace('Z','+00:00'))
+        self._parse_charge_status(battery_data)
 
-    def fetch_battery_status_ariya(self):
-        """Fetch battery data from Nissan's newer v3 battery-status API.
+    def _parse_battery_v2(self, battery_data):
+        """Versions 2 and 3, served to the recent cars (Ariya, Micra EV,
+        Townstar, Leaf 2026). Some names of the fields change between them."""
+        def first(*keys):
+            # 0 is a real value: a flat battery, or a finished charge
+            return next((battery_data[k] for k in keys if battery_data.get(k) is not None), None)
 
-        Originally added for the Ariya, this endpoint is also used by the
-        new Micra EV.
-        """
-        resp = self._get(
-            '{}v3/cars/{}/battery-status?canGen={}'.format(
-                self.session.settings['user_base_url'],
-                self.vin,
-                self.can_generation
-            ),
-            headers={'Content-Type': 'application/vnd.api+json'}
-        )
-
-        body = resp.json()
-        if 'errors' in body:
-            if Feature.BATTERY_STATUS in self.features:
-                raise ValueError(body['errors'])
-            self._note_battery_status_error(body['errors'])
-            return
-
-        if not 'data' in body or not 'attributes' in body['data']:
-            return
-
-        self._battery_status_errors = 0
-        battery_data = body['data']['attributes']
-
-        # Newer Nissan/Renault-derived vehicles may expose state of charge
-        # using different field names. Use the first populated value.
-        self.battery_level = battery_data.get('batteryLevel')
+        self.battery_level = first('batteryLevel', 'stateOfCharge')
         self.battery_capacity = battery_data.get('batteryCapacity')
         self.battery_temperature = battery_data.get('batteryTemperature')
         self.instantaneous_power = battery_data.get('instantaneousPower')
-
         self.range_hvac_off = None
-        self.range_hvac_on = (
-            battery_data.get('batteryAutonomy')
-            or battery_data.get('rangeHvacOn')
-            or self.range_hvac_on
-        )
-
+        self.range_hvac_on = first('batteryAutonomy', 'rangeHvacOn')
         self.charging_speed = ChargingSpeed(None)
         self.charge_time_required_to_full = {
             ChargingSpeed.FAST: None,
             ChargingSpeed.NORMAL: None,
             ChargingSpeed.SLOW: None,
-            ChargingSpeed.ADAPTIVE: (
-                battery_data.get('chargingRemainingTime')
-                or self.charge_time_required_to_full[ChargingSpeed.NORMAL]
-            )
+            ChargingSpeed.ADAPTIVE: battery_data.get('chargingRemainingTime')
         }
+        self._parse_battery_time('battery_status_last_updated', first('lastUpdateTime', 'timestamp'))
+        self._parse_charge_status(battery_data)
 
+    def _parse_charge_status(self, battery_data):
+        """Only 0 and 1 are clear. The Micra EV sends 0.3 both while it charges
+        and while it does not (issue #187), so the rest is unknown."""
+        charge = battery_data.get('chargingStatus')
+        if charge is None:
+            charge = battery_data.get('chargeStatus')
+        self.charging_status_raw = charge
+        self.plug_status_raw = battery_data.get('plugStatus')
+        self.charging = self._known_status(ChargingStatus, charge)
+        self.plugged_in = self._known_status(PluggedStatus, self.plug_status_raw)
+        self._parse_battery_time('plugged_in_time', battery_data.get('vehiclePlugTimestamp'))
+        self._parse_battery_time('unplugged_time', battery_data.get('vehicleUnplugTimestamp'))
+
+    @staticmethod
+    def _known_status(status, value):
         try:
-            plug = battery_data.get('plugStatus')
-            self.plugged_in = None if plug is None else PluggedStatus(plug)
-        except (TypeError, ValueError):
-            _LOGGER.debug(
-                "Unknown plugStatus from v3 battery API: %s",
-                battery_data.get('plugStatus')
-            )
-        charging_status = battery_data.get('chargingStatus')
+            return status(value)
+        except ValueError:
+            if value is not None:
+                _LOGGER.debug("Unknown %s: %s", status.__name__, value)
+            return None
 
-        if charging_status is None:
-            charging_status = battery_data.get('chargeStatus')
-
-        if charging_status is not None:
-            try:
-                self.charging = ChargingStatus(charging_status)
-            except (TypeError, ValueError):
-                _LOGGER.debug(
-                    "Unknown charging status from v3 battery API: %s",
-                    charging_status
-                )
-
-        if 'vehiclePlugTimestamp' in battery_data:
-            try:
-                self.plugged_in_time = datetime.datetime.fromisoformat(
-                    battery_data['vehiclePlugTimestamp'].replace('Z', '+00:00')
-                )
-            except (TypeError, ValueError):
-                pass
-
-        if 'vehicleUnplugTimestamp' in battery_data:
-            try:
-                self.unplugged_time = datetime.datetime.fromisoformat(
-                    battery_data['vehicleUnplugTimestamp'].replace('Z', '+00:00')
-                )
-            except (TypeError, ValueError):
-                pass
-
-        if 'lastUpdateTime' in battery_data:
-            try:
-                self.battery_status_last_updated = datetime.datetime.fromisoformat(
-                    battery_data['lastUpdateTime'].replace('Z', '+00:00')
-                )
-            except (TypeError, ValueError):
-                pass
+    def _parse_battery_time(self, attribute, value):
+        """Keep the previous time if the new one is missing or not valid."""
+        try:
+            setattr(self, attribute, datetime.datetime.fromisoformat(value.replace('Z', '+00:00')))
+        except (AttributeError, ValueError):
+            pass
 
     def set_energy_unit_cost(self, cost):
         resp = self._post(
@@ -1608,6 +1612,13 @@ class Vehicle:
         if 'fuelLowWarning' in cockpit_data:
             self.fuel_low_warning = bool(cockpit_data.get('fuelLowWarning', False))
         self.fuel_quantity = cockpit_data.get('fuelQuantity')  # litres
+        if self.is_electric:
+            # The recent electric cars report a tank, always at 0
+            self.fuel_autonomy = self.fuel_level = self.fuel_quantity = None
+        elif self.fuel_quantity == 0 and self.fuel_autonomy:
+            # Some petrol cars answer 0 litres with fuel in the tank. A tank
+            # that is really empty has no range left. From @jmrplens, #191.
+            self.fuel_quantity = None
         self.mileage = cockpit_data.get('mileage')
         self.total_mileage = cockpit_data.get('totalMileage')
         self.due_mileage = cockpit_data.get('dueMileage')

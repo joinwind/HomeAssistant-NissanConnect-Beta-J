@@ -1,0 +1,69 @@
+name: Report your car
+description: Tell what works and what is missing on your Nissan
+title: "[Car] "
+labels: ["enhancement"]
+assignees: ["joinwind"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This fork is tested on one car only. Your report helps to support the others, also if everything works.
+        Do not write your VIN, number plate, address or password here: this page is public.
+  - type: input
+    id: model
+    attributes:
+      label: Model and version
+      placeholder: Leaf Evolve
+    validations:
+      required: true
+  - type: input
+    id: year
+    attributes:
+      label: Model year
+      placeholder: "2026"
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Engine
+      options:
+        - Electric
+        - e-POWER
+        - Hybrid or mild hybrid
+        - Petrol
+        - Diesel
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of the integration
+      placeholder: 0.10.0-beta.6
+    validations:
+      required: true
+  - type: textarea
+    id: works
+    attributes:
+      label: What works
+      description: Which sensors and buttons show the right data, compared with the car or the MyNISSAN app?
+    validations:
+      required: true
+  - type: textarea
+    id: missing
+    attributes:
+      label: What is missing or wrong
+      description: Data that the MyNISSAN app shows and Home Assistant does not, or wrong values.
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics file
+      description: |
+        Settings > Devices & services > NissanConnect > ⋮ > Download diagnostics, then drag the file here.
+        The VIN, the position, the number plate and the account are removed by the integration. Look at the file before you attach it.

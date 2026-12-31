@@ -30,6 +30,14 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 
 ### Latest news
 
+**31 December 2026, version 0.10.0-beta.6**
+- Better support for the other Nissan cars, see [Tested vehicles](#tested-vehicles). Not tested on those cars yet.
+- The battery is read from the version of the Nissan service that suits the car, with the others as a fallback. This is for the Leaf 2026 and the Townstar EV.
+- Electric cars that list their services with new numbers are recognised as electric, and no longer get empty fuel sensors.
+- An unclear charging code is shown as unknown. Before, "Charging" could stay at the previous value.
+- Petrol cars that report 0 litres with range left show an unknown quantity, from the work of jmrplens in [#191](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/191).
+- New form to report how the integration works on your car.
+
 **31 December 2026, version 0.10.0-beta.5**
 - Sensors are now also created after the start, as soon as their data arrives. Before, if Nissan did not answer while Home Assistant was starting, some of them stayed unavailable until the next restart.
 - Electric cars: a missing charging or plug status is now unknown, not "not charging".
@@ -68,11 +76,22 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 
 ## Tested vehicles
 
-This fork runs every day on **one car**: Nissan Qashqai J12 e-POWER, model year 2025, EU.
+The integration is for the Nissan cars that work with the MyNISSAN app in Europe, not for one model. It reads the services that your car lists and creates only the sensors your car has data for.
 
-Other owners tried parts of the same data on a Qashqai 2021 (petrol) and a Qashqai e-POWER 2023: see the [differences between the cars](docs/nissan-eu-api.md#differences-between-cars).
+I own **one car**, so I cannot test the others. This is what is known today:
 
-The original integration was also tested with the Leaf (2022), Qashqai (2021), Ariya, X-Trail (2024), Juke (2021) and Micra EV (2025). The additions of this fork were not tried on those, except as described above.
+| Car | State in this fork |
+|---|---|
+| Qashqai J12 e-POWER, 2025 | **Tested** every day |
+| Qashqai J12 petrol 2021, Qashqai e-POWER 2023 | **Partly tested**: their owners checked parts of the same data, see the [differences between the cars](docs/nissan-eu-api.md#differences-between-cars) |
+| Leaf 2022, Ariya, X-Trail 2024, Juke 2021, Micra EV 2025 | Tested by others with the **original integration**, not with this fork |
+| Leaf 2026 | **Expected, not tested**: battery level, range and charging, from the reports in [#137](https://github.com/dan-r/HomeAssistant-NissanConnect/issues/137) and [#170](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/170) |
+| Townstar EV | **Expected, not tested**: battery level, range and charging, from [#110](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/110) |
+| Other recent cars with renumbered services (Qashqai 2026, Ariya 2025 or later, Patrol Y63) | **Expected, not tested**: location, locks, trips. The climate and lock commands of the Patrol are not included |
+
+Known limit: on the Micra EV "Charging" can stay unknown, because Nissan sends the same code while the car charges and while it does not ([#187](https://github.com/dan-r/HomeAssistant-NissanConnect/issues/187)).
+
+**Do you have another Nissan?** [Report your car](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues/new?template=car_report.yml), also if everything works.
 
 ## Installation
 
@@ -201,6 +220,7 @@ Except for English and Italian, the names of the entities added by this fork wer
 - [mitchellrj](https://github.com/mitchellrj/kamereon-python) and [tobiaswk](https://github.com/Tobiaswk/dartnissanconnect), whose work the original is based on.
 - [jmrplens](https://github.com/jmrplens), who found the list of single trips, and [paoloavezzano](https://github.com/paoloavezzano): they both tested the additions on their cars.
 - [apbarratt](https://github.com/apbarratt), whose work for the Leaf 2026 gave this fork the late creation of sensors.
+- [jonbevtrt](https://github.com/jonbevtrt), whose work for the Townstar showed how its battery is read.
 - The additions were written with the help of [Claude Code](https://claude.com/claude-code).
 
 License: see [LICENSE.md](LICENSE.md).
