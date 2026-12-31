@@ -8,6 +8,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.core import callback
 from homeassistant.util import dt as dt_util
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.restore_state import RestoredExtraData, RestoreEntity
 from homeassistant.const import PERCENTAGE, UnitOfLength, UnitOfPressure, UnitOfSpeed, UnitOfTemperature, UnitOfTime, UnitOfVolume
 from homeassistant.components.sensor import SensorStateClass
@@ -15,6 +16,9 @@ from .base import KamereonEntity, async_discover_entities
 from .kamereon import ChargingSpeed, Feature
 from .const import DOMAIN, DATA_VEHICLES, DATA_COORDINATOR_FETCH, DATA_COORDINATOR_STATISTICS
 _LOGGER = logging.getLogger(__name__)
+
+# Home Assistant before 2025.3 does not have it: there the unit is only a text
+ENERGY_DISTANCE = getattr(SensorDeviceClass, "ENERGY_DISTANCE", None)
 
 
 async def async_setup_entry(hass, config, async_add_entities):
@@ -43,8 +47,8 @@ async def async_setup_entry(hass, config, async_add_entities):
             ]
             if Feature.BATTERY_STATUS in data[vehicle].features:
                 entities += [
-                    StatisticSensor(coordinator_stats, data[vehicle], 'daily', lambda x: x.total_distance / x.consumed_electricity, 'daily_efficiency', 'mdi:ev-station', SensorDeviceClass.DISTANCE, UnitOfLength.KILOMETERS, 2, imperial_distance, state_class=SensorStateClass.MEASUREMENT),
-                    StatisticSensor(coordinator_stats, data[vehicle], 'monthly', lambda x: x.total_distance / x.consumed_electricity, 'monthly_efficiency', 'mdi:ev-station', SensorDeviceClass.DISTANCE, UnitOfLength.KILOMETERS, 2, imperial_distance, state_class=SensorStateClass.MEASUREMENT),
+                    EfficiencySensor(coordinator_stats, data[vehicle], 'daily', imperial_distance),
+                    EfficiencySensor(coordinator_stats, data[vehicle], 'monthly', imperial_distance),
                 ]
 
         # Extra trip figures and service mileage
@@ -105,7 +109,7 @@ async def async_setup_entry(hass, config, async_add_entities):
         if vehicle.external_temperature is not None:
             add(ExternalTemperatureSensor)
         if vehicle.due_mileage is not None:
-            add(ServiceMileageSensor)
+            add(ServiceMileageSensor, imperial_distance)
 
     async_discover_entities(config, coordinator, data, async_add_entities, discover, entities)
 
@@ -502,6 +506,37 @@ class StatisticSensor(KamereonEntity, SensorEntity):
         return self._icon
 
 
+class KeepUnitMixin:
+    """Use the suggested unit also for a sensor that already exists.
+
+    Home Assistant reads it only when it first sees a sensor. A unit chosen by
+    the user in the settings of the sensor still comes first.
+    """
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        unit = self.suggested_unit_of_measurement
+        if unit is None or self.registry_entry is None:
+            return
+        options = dict(self.registry_entry.options.get("sensor.private", {}))
+        if options.get("suggested_unit_of_measurement") != unit:
+            options["suggested_unit_of_measurement"] = unit
+            er.async_get(self.hass).async_update_entity_options(
+                self.entity_id, "sensor.private", options)
+
+
+class EfficiencySensor(KeepUnitMixin, StatisticSensor):
+    """Distance driven with one kWh."""
+
+    def __init__(self, coordinator, vehicle, key, imperial_distance):
+        super().__init__(
+            coordinator, vehicle, key, lambda x: x.total_distance / x.consumed_electricity,
+            f'{key}_efficiency', 'mdi:ev-station', ENERGY_DISTANCE, 'km/kWh', 2,
+            state_class=SensorStateClass.MEASUREMENT)
+        if imperial_distance and ENERGY_DISTANCE:
+            self._attr_suggested_unit_of_measurement = 'mi/kWh'
+
+
 class ChargeTimeRequiredSensor(KamereonEntity, SensorEntity):
     _attr_translation_key = "charge_time"
     _attr_device_class = SensorDeviceClass.DURATION
@@ -693,13 +728,18 @@ class LastTripSensor(KamereonEntity, SensorEntity):
         }
 
 
-class ServiceMileageSensor(KamereonEntity, SensorEntity):
+class ServiceMileageSensor(KeepUnitMixin, KamereonEntity, SensorEntity):
     _attr_translation_key = "service_mileage"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_device_class = SensorDeviceClass.DISTANCE
     _attr_native_unit_of_measurement = UnitOfLength.KILOMETERS
     _attr_suggested_display_precision = 0
     _attr_icon = "mdi:wrench-clock"
+
+    def __init__(self, coordinator, vehicle, imperial_distance):
+        if imperial_distance:
+            self._attr_suggested_unit_of_measurement = UnitOfLength.MILES
+        KamereonEntity.__init__(self, coordinator, vehicle)
 
     @property
     def native_value(self):

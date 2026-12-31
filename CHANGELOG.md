@@ -2,6 +2,13 @@
 
 The newest version is at the top.
 
+## 0.10.0-beta.13 (31 December 2026)
+
+- **First report from a Leaf 2026** (UK), thanks to [@FirstRulez](https://github.com/FirstRulez) ([#2](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues/2)): most sensors work.
+- The service due mileage now follows the setting for miles, like the other distances.
+- Electric cars: the daily and monthly efficiency are now shown in km/kWh or mi/kWh, not as a distance in km or miles. Home Assistant may ask what to do with their old statistics, because the unit changes.
+- Both also apply to sensors you already have. A unit you chose yourself in the settings of a sensor is kept.
+
 ## 0.10.0-beta.12 (31 December 2026)
 
 - **The push messages now need no file**: just turn them on in the options. The option shows for everybody, still off by default and experimental. See [Push messages](README.md#push-messages).

@@ -111,7 +111,7 @@ I own **one car**, so I cannot test the others. This is what is known today:
 | Qashqai J12 e-POWER, 2026 (Nissan lists it as model year 2025) | **Tested** every day |
 | Qashqai J12 petrol 2021, Qashqai e-POWER 2023 | **Partly tested**: their owners checked parts of the same data, see the [differences between the cars](docs/nissan-eu-api.md#differences-between-cars) |
 | Leaf 2022, Ariya, X-Trail 2024, Juke 2021, Micra EV 2025 | Tested by others with the **original integration**, not with this fork |
-| Leaf 2026 | **Expected, not tested**: battery level, range and charging, from the reports in [#137](https://github.com/dan-r/HomeAssistant-NissanConnect/issues/137) and [#170](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/170) |
+| Leaf 2026 | **Partly tested**: its owner reports that most sensors work ([#2](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues/2)) |
 | Townstar EV | **Expected, not tested**: battery level, range and charging, from [#110](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/110) |
 | Other recent cars with renumbered services (other Qashqai, Ariya 2025 or later, Patrol Y63) | **Expected, not tested**: location, locks, trips. The climate command of the Patrol is not included |
 
