@@ -11,6 +11,8 @@ from .kamereon import Feature, PluggedStatus, ChargingStatus, Period, NissanAuth
 
 _LOGGER = logging.getLogger(__name__)
 
+TRIP_LIST_DAYS = 10
+
 
 class VehicleCoordinator(DataUpdateCoordinator):
     """Coordinator that updates each vehicle on its own.
@@ -182,6 +184,15 @@ class StatisticsCoordinator(VehicleCoordinator):
                 'daily': await self._hass.async_add_executor_job(self._vehicles[vehicle].fetch_trip_histories, Period.DAILY),
                 'monthly': await self._hass.async_add_executor_job(self._vehicles[vehicle].fetch_trip_histories, Period.MONTHLY)
             }
+            # The totals are still good without the list of single trips
+            today = dt_util.utcnow().date()
+            try:
+                output[vehicle]['trips'] = await self._hass.async_add_executor_job(
+                    self._vehicles[vehicle].fetch_trips, today - timedelta(days=TRIP_LIST_DAYS), today)
+            except NissanAuthError:
+                raise
+            except Exception as error:
+                _LOGGER.debug("No trip list for #%s: %s", vehicle[-3:], redact_vin(error, vehicle))
 
         await self._async_update_vehicles(fetch)
 
@@ -199,8 +210,12 @@ class StatisticsCoordinator(VehicleCoordinator):
         """Keep an empty list for no trips, but omit a period with only mismatched data."""
         if not data[key]:
             return
-        for summary in data[key]:
-            if getattr(summary, 'start', None) == start and getattr(summary, 'end', None) == end:
-                data[key] = [summary]
-                return
-        del data[key]
+        matching = [
+            summary for summary in data[key]
+            if getattr(summary, 'start', None) == start and getattr(summary, 'end', None) == end
+        ]
+        if matching:
+            # There is one summary per user of the car, and some miss trips
+            data[key] = [max(matching, key=lambda summary: summary.trip_count)]
+        else:
+            del data[key]

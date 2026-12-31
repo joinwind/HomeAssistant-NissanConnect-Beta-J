@@ -133,6 +133,7 @@
                 "name": "Autonomia (carburante)"
             },
             "last_notification": {"name": "Ultima notifica"},
+            "last_trip": {"name": "Ultimo viaggio"},
             "fuel_quantity": {
                 "name": "Quantità di carburante"
             },

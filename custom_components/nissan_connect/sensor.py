@@ -69,6 +69,7 @@ async def async_setup_entry(hass, config, async_add_entities):
                 TripCountSensor(coordinator_stats, data[vehicle], 'daily', lambda x: x.trip_count, 'daily_trips', 'mdi:hiking', None, None, 0),
                 StatisticSensor(coordinator_stats, data[vehicle], 'monthly', lambda x: x.total_distance, 'monthly_distance', 'mdi:map-marker-distance', SensorDeviceClass.DISTANCE, UnitOfLength.KILOMETERS, 0, imperial_distance),
                 TripCountSensor(coordinator_stats, data[vehicle], 'monthly', lambda x: x.trip_count, 'monthly_trips', 'mdi:hiking',  None, None, 0),
+                LastTripSensor(coordinator_stats, data[vehicle]),
             ]
             if Feature.BATTERY_STATUS in data[vehicle].features:
                 entities += [
@@ -654,6 +655,32 @@ class TripCountSensor(StatisticSensor):
             'last_trip_end': summary[0].last_trip_end.isoformat(),
         } if summary else {}
         super()._handle_coordinator_update()
+
+
+class LastTripSensor(KamereonEntity, SensorEntity):
+    """When the latest trip ended, with the trips of the last days."""
+    _attr_translation_key = "last_trip"
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_icon = "mdi:map-marker-check"
+    # The list is long and mostly the same every time
+    _unrecorded_attributes = frozenset({'recent'})
+
+    @property
+    def _trips(self):
+        """The trips, or None when the car did not give a list."""
+        return (self.coordinator.data or {}).get(self.vehicle.vin, {}).get('trips')
+
+    @property
+    def native_value(self):
+        return self._trips[-1]['end'] if self._trips else None
+
+    @property
+    def extra_state_attributes(self):
+        trips = self._trips or []
+        return {
+            'distance': trips[-1]['distance'] if trips else None,
+            'recent': [{'end': t['end'].isoformat(), 'distance': t['distance']} for t in trips],
+        }
 
 
 class ServiceMileageSensor(KamereonEntity, SensorEntity):

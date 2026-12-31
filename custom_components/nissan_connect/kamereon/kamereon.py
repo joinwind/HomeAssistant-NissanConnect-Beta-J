@@ -1378,6 +1378,32 @@ class Vehicle:
             raise ValueError("Trip summaries must be a list")
         return [TripSummary(s, self.vin) for s in summaries]
 
+    def fetch_trips(self, start: datetime.date, end: datetime.date):
+        """Single trips, oldest first. Each has only its end and its distance.
+
+        Nissan silently cuts the list one month after start.
+        """
+        resp = self._get(
+            '{}v1/cars/{}/trips'.format(self.session.settings['car_adapter_base_url'], self.vin),
+            params={'start': start.strftime('%Y%m%d'), 'end': end.strftime('%Y%m%d')}
+        )
+        if not 200 <= resp.status_code < 300:
+            raise ValueError(f"Trips request failed with HTTP {resp.status_code}")
+        body = resp.json()
+        if 'errors' in body:
+            raise ValueError(body['errors'])
+        # Accept the list bare or wrapped, like other answers of this host
+        journeys = (body.get('data') or {}).get('attributes', body)['journeys']
+        if not isinstance(journeys, list):
+            raise ValueError("Journeys must be a list")
+        return sorted(
+            ({
+                'end': datetime.datetime.fromisoformat(j['endDate'].replace('Z', '+00:00')),
+                'distance': j['distance'],  # km
+            } for j in journeys),
+            key=lambda trip: trip['end'],
+        )
+
     def fetch_notifications(
             self,
             language: Language=None,
