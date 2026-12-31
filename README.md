@@ -29,7 +29,8 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 
 ### Latest news
 
-**31 December 2026**
+**31 December 2026, version 0.10.0-beta.1**
+- First numbered version: updates are now offered only when a new version is published.
 - New **Last trip** sensor, with the single trips of the last 10 days.
 - When Nissan sends two totals for the same day, the one with most trips is used: one of them can miss trips.
 - The limits set in the app are requested only when the car has one of those services active, so there are no more repeated warnings in the log.
@@ -60,11 +61,13 @@ The original integration was also tested with the Leaf (2022), Qashqai (2021), A
 > [!WARNING]
 > **This fork and the original integration cannot be installed together.** To Home Assistant they are the same integration (`nissan_connect`) and use the same folder. If you already have the original one, follow [Switching from the original integration](#switching-from-the-original-integration).
 
-### With HACS
+### With the Marketplace (HACS)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=joinwind&repository=HomeAssistant-NissanConnect-Beta-J&category=integration)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=joinwind&repository=HomeAssistant-NissanConnect-Beta-J&category=integration)
 
-1. In HACS, open the menu ⋮ > **Custom repositories**, and add this address as an **Integration**:
+This button needs Home Assistant 2026.11 or later, where HACS became the built-in Marketplace. On earlier versions [use this link](https://my.home-assistant.io/redirect/hacs_repository/?owner=joinwind&repository=HomeAssistant-NissanConnect-Beta-J&category=integration). Both offer to add this repository. To do it by hand:
+
+1. In the Marketplace choose **Add from link** (in HACS: menu ⋮ > **Custom repositories**), and add this address as an **Integration**:
 
    ```text
    https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J
@@ -72,7 +75,7 @@ The original integration was also tested with the Leaf (2022), Qashqai (2021), A
 2. Install **NissanConnect [EU]** by joinwind.
 3. Restart Home Assistant.
 
-HACS uses the default branch, `joinwind-custom`. There are no numbered releases: versions are shown as commits.
+The versions are the [releases](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/releases) of this fork. The first part of the number is the version of the original integration it is based on.
 
 ### Switching from the original integration
 
@@ -90,7 +93,7 @@ To go back to the original, follow the same steps the other way round. The entit
 ### Manual
 
 1. Make a backup of Home Assistant.
-2. Download the [latest code of this fork](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/archive/refs/heads/joinwind-custom.zip).
+2. Download the source code (zip) of the [latest release](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/releases/latest).
 3. Copy the `custom_components/nissan_connect` folder into `<config directory>/custom_components`, replacing the files of the original one if present.
 4. Restart Home Assistant.
 

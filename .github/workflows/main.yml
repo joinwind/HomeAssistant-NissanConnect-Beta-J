@@ -16,8 +16,8 @@ jobs:
         uses: "hacs/action@main"
         with:
           category: "integration"
-          # Issues are not enabled on this fork, and it has no topics
-          ignore: "issues topics"
+          # Issues are not enabled on this fork
+          ignore: "issues"
   lint:
     name: Lint
     runs-on: ubuntu-latest
