@@ -19,7 +19,7 @@ The owner writes in Italian. PRs, commits and the public documentation are in En
 
 ## Branches and PRs
 
-The fork's default branch (`joinwind/HomeAssistant-NissanConnect-Beta-J`) is **`joinwind-custom`**: upstream 0.10.0, all the PRs below, and the local additions. In HACS, add the fork as a custom repository (category Integration). HACS will not install it while dan-r's NissanConnect is installed, because they share the `nissan_connect` folder: delete the integration, remove dan-r's from HACS, install the fork, restart and add it again with the same email (done on 2026-12-31: all 49 entities found their old IDs). The steps are in `README.md`. Since then HACS follows the fork on the owner's Home Assistant: new versions from dan-r have to be merged into the fork.
+The fork's default branch (`joinwind/HomeAssistant-NissanConnect-Beta-J`) is **`joinwind-custom`**: upstream 0.10.0, all the PRs below, and the local additions. In HACS, add the fork as a custom repository (category Integration). HACS will not install it while dan-r's NissanConnect is installed, because they share the `nissan_connect` folder: delete the integration, remove dan-r's from HACS, install the fork, restart and add it again with the same email (done on 2026-12-31: all 49 entities found their old IDs). The steps are in `README.md`; what changes in each version goes in `CHANGELOG.md`. Since then HACS follows the fork on the owner's Home Assistant: new versions from dan-r have to be merged into the fork.
 
 | PR (to dan-r) | Fork branch | Content |
 |---|---|---|
