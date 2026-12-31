@@ -2,6 +2,34 @@ from homeassistant.helpers.entity import Entity, DeviceInfo
 from homeassistant.core import callback
 from .const import DOMAIN
 
+
+@callback
+def async_discover_entities(entry, coordinator, vehicles, async_add_entities, discover, initial=()):
+    """Add each entity once, also when its data first arrives after the setup.
+
+    From the work of @apbarratt in dan-r/HomeAssistant-NissanConnect#170.
+    """
+    seen = set()
+
+    @callback
+    def add_new(entities=()):
+        pending = list(entities)
+        for vehicle in vehicles.values():
+            def add(entity_class, *args):
+                # The arguments tell apart the entities of one class
+                key = (vehicle.vin, entity_class, args)
+                if key not in seen:
+                    seen.add(key)
+                    pending.append(entity_class(coordinator, vehicle, *args))
+
+            discover(vehicle, add)
+        if pending:
+            async_add_entities(pending, update_before_add=True)
+
+    add_new(initial)
+    entry.async_on_unload(coordinator.async_add_listener(add_new))
+
+
 class KamereonEntity(Entity):
     """Base class for all Kamereon car entities."""
 

@@ -24,6 +24,9 @@ _LOGGER = logging.getLogger(__name__)
 # Curfew, zone and speed alerts, with the older and the renumbered IDs
 RESTRICTION_SERVICES = {'98', '281', '282', '884', '893', '894'}
 
+# Renumbered services the integration uses, see Vehicle.__init__
+RENUMBERED_SERVICES = {'874', '883', '886', '891'}
+
 # Cockpit API versions to try, in order. Renault-derived gateways (the RVG
 # fitted to the Townstar and the new Micra) only implement v2 and answer v1
 # with "Not supported Feature"; every other car is still served by v1.
@@ -489,6 +492,9 @@ class Vehicle:
         self.vin = data['vin'].upper()
         self.features = []
         declared = set()
+        # Active services the integration has no use for. Only their numbers:
+        # they end up in the diagnostics file.
+        self.unknown_service_ids = []
 
         # Try to parse every feature, but dont fail if we dont recognise one
         for u in data.get('services', []):
@@ -498,7 +504,8 @@ class Vehicle:
                     self.features.append(Feature(str(u['id'])))
                 except ValueError:
                     _LOGGER.debug(f"Unknown feature {str(u['id'])}")
-                    pass
+                    if str(u['id']) not in RENUMBERED_SERVICES | RESTRICTION_SERVICES:
+                        self.unknown_service_ids.append(str(u['id']))
         
         _LOGGER.debug("Active features: %s", self.features)
 
@@ -552,8 +559,8 @@ class Vehicle:
         }
         self.range_hvac_off = None
         self.range_hvac_on = None
-        self.charging = ChargingStatus.NOT_CHARGING
-        self.plugged_in = PluggedStatus.NOT_PLUGGED
+        self.charging = None
+        self.plugged_in = None
         self.plugged_in_time = None
         self.unplugged_time = None
         self.battery_status_last_updated = None
@@ -1265,8 +1272,10 @@ class Vehicle:
         if self.range_hvac_on is None and Feature.BATTERY_STATUS not in self.features:
             return
 
-        self.charging = ChargingStatus(battery_data.get('chargeStatus', 0))
-        self.plugged_in = PluggedStatus(battery_data.get('plugStatus', 0))
+        # A missing status is unknown, not "not charging"
+        charge, plug = battery_data.get('chargeStatus'), battery_data.get('plugStatus')
+        self.charging = None if charge is None else ChargingStatus(charge)
+        self.plugged_in = None if plug is None else PluggedStatus(plug)
         if 'vehiclePlugTimestamp' in battery_data:
             self.plugged_in_time = datetime.datetime.fromisoformat(battery_data['vehiclePlugTimestamp'].replace('Z','+00:00'))
         if 'vehicleUnplugTimestamp' in battery_data:
@@ -1326,7 +1335,8 @@ class Vehicle:
         }
 
         try:
-            self.plugged_in = PluggedStatus(battery_data.get('plugStatus', 0))
+            plug = battery_data.get('plugStatus')
+            self.plugged_in = None if plug is None else PluggedStatus(plug)
         except (TypeError, ValueError):
             _LOGGER.debug(
                 "Unknown plugStatus from v3 battery API: %s",

@@ -11,7 +11,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.helpers.restore_state import RestoredExtraData, RestoreEntity
 from homeassistant.const import PERCENTAGE, UnitOfLength, UnitOfPressure, UnitOfSpeed, UnitOfTemperature, UnitOfTime, UnitOfVolume
 from homeassistant.components.sensor import SensorStateClass
-from .base import KamereonEntity
+from .base import KamereonEntity, async_discover_entities
 from .kamereon import ChargingSpeed, Feature
 from .const import DOMAIN, DATA_VEHICLES, DATA_COORDINATOR_FETCH, DATA_COORDINATOR_STATISTICS
 _LOGGER = logging.getLogger(__name__)
@@ -31,38 +31,6 @@ async def async_setup_entry(hass, config, async_add_entities):
 
     for vehicle in data:
         entities.append(TimestampSensor(coordinator, data[vehicle], 'last_updated', 'last_updated', 'mdi:clock-time-eleven-outline'))
-        if data[vehicle].notifications is not None:
-            entities.append(LastNotificationSensor(coordinator, data[vehicle]))
-
-        if Feature.BATTERY_STATUS in data[vehicle].features or data[vehicle].range_hvac_on is not None:
-            entities.append(RangeSensor(coordinator, data[vehicle], True, imperial_distance))
-        if Feature.BATTERY_STATUS in data[vehicle].features:
-            entities.append(BatteryLevelSensor(coordinator, data[vehicle]))
-        if data[vehicle].charge_time_required_to_full[ChargingSpeed.NORMAL] is not None:
-            entities += [ChargeTimeRequiredSensor(coordinator, data[vehicle], ChargingSpeed.NORMAL),
-                         ChargeTimeRequiredSensor(coordinator, data[vehicle], ChargingSpeed.FAST)]
-        if data[vehicle].charge_time_required_to_full[ChargingSpeed.ADAPTIVE] is not None:
-            entities.append(ChargeTimeRequiredSensor(coordinator, data[vehicle], ChargingSpeed.ADAPTIVE))
-        if data[vehicle].range_hvac_off is not None:
-            entities.append(RangeSensor(coordinator, data[vehicle], False, imperial_distance))
-        if data[vehicle].fuel_autonomy is not None:
-            entities.append(FuelRangeSensor(coordinator, data[vehicle], imperial_distance))
-        if data[vehicle].fuel_quantity is not None and Feature.BATTERY_STATUS not in data[vehicle].features:
-            entities.append(FuelQuantitySensor(coordinator, data[vehicle]))
-        if data[vehicle].fuel_level is not None:
-            entities.append(FuelLevelSensor(coordinator, data[vehicle]))
-        if data[vehicle].engine_oil_range is not None:
-            entities.append(EngineOilRangeSensor(coordinator, data[vehicle], imperial_distance))
-        if data[vehicle].restrictions is not None:
-            entities += [SpeedLimitSensor(coordinator, data[vehicle]),
-                         CurfewSensor(coordinator, data[vehicle]),
-                         AreaRestrictionSensor(coordinator, data[vehicle])]
-        if data[vehicle].tyre_pressures is not None:
-            entities += [TyrePressureSensor(coordinator, data[vehicle], wheel) for wheel in ('fl', 'fr', 'rl', 'rr')]
-        if data[vehicle].internal_temperature is not None:
-            entities.append(InternalTemperatureSensor(coordinator, data[vehicle]))
-        if data[vehicle].external_temperature is not None:
-            entities.append(ExternalTemperatureSensor(coordinator, data[vehicle]))
         if Feature.DRIVING_JOURNEY_HISTORY in data[vehicle].features:
             entities += [
                 StatisticSensor(coordinator_stats, data[vehicle], 'daily', lambda x: x.total_distance, 'daily_distance', 'mdi:map-marker-distance', SensorDeviceClass.DISTANCE, UnitOfLength.KILOMETERS, 0, imperial_distance),
@@ -92,14 +60,48 @@ async def async_setup_entry(hass, config, async_add_entities):
                 (Feature.LOCK_STATUS_CHECK in data[vehicle].features, 'lock_status_last_updated', 'lock_updated')):
             if needed:
                 entities.append(TimestampSensor(coordinator, data[vehicle], attribute, key, 'mdi:clock-check-outline'))
-        if data[vehicle].internal_temperature is not None:
-            entities.append(TemperatureUpdatedSensor(coordinator, data[vehicle]))
-        if data[vehicle].due_mileage is not None:
-            entities.append(ServiceMileageSensor(coordinator, data[vehicle]))
-
         entities.append(OdometerSensor(coordinator, data[vehicle], imperial_distance))
 
-    async_add_entities(entities, update_before_add=True)
+    def discover(vehicle, add):
+        """Add the sensors this vehicle has data for."""
+        has_battery = Feature.BATTERY_STATUS in vehicle.features
+        if vehicle.notifications is not None:
+            add(LastNotificationSensor)
+        if has_battery or vehicle.range_hvac_on is not None:
+            add(RangeSensor, True, imperial_distance)
+        if has_battery:
+            add(BatteryLevelSensor)
+        if vehicle.charge_time_required_to_full[ChargingSpeed.NORMAL] is not None:
+            add(ChargeTimeRequiredSensor, ChargingSpeed.NORMAL)
+            add(ChargeTimeRequiredSensor, ChargingSpeed.FAST)
+        if vehicle.charge_time_required_to_full[ChargingSpeed.ADAPTIVE] is not None:
+            add(ChargeTimeRequiredSensor, ChargingSpeed.ADAPTIVE)
+        if vehicle.range_hvac_off is not None:
+            add(RangeSensor, False, imperial_distance)
+        if vehicle.fuel_autonomy is not None:
+            add(FuelRangeSensor, imperial_distance)
+        if vehicle.fuel_quantity is not None and not has_battery:
+            add(FuelQuantitySensor)
+        if vehicle.fuel_level is not None:
+            add(FuelLevelSensor)
+        if vehicle.engine_oil_range is not None:
+            add(EngineOilRangeSensor, imperial_distance)
+        if vehicle.restrictions is not None:
+            add(SpeedLimitSensor)
+            add(CurfewSensor)
+            add(AreaRestrictionSensor)
+        if vehicle.tyre_pressures is not None:
+            for wheel in ('fl', 'fr', 'rl', 'rr'):
+                add(TyrePressureSensor, wheel)
+        if vehicle.internal_temperature is not None:
+            add(InternalTemperatureSensor)
+            add(TemperatureUpdatedSensor)
+        if vehicle.external_temperature is not None:
+            add(ExternalTemperatureSensor)
+        if vehicle.due_mileage is not None:
+            add(ServiceMileageSensor)
+
+    async_discover_entities(config, coordinator, data, async_add_entities, discover, entities)
 
 
 class BatteryLevelSensor(KamereonEntity, SensorEntity):

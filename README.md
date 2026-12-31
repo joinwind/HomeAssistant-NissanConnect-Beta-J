@@ -30,6 +30,12 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 
 ### Latest news
 
+**31 December 2026, version 0.10.0-beta.5**
+- Sensors are now also created after the start, as soon as their data arrives. Before, if Nissan did not answer while Home Assistant was starting, some of them stayed unavailable until the next restart.
+- Electric cars: a missing charging or plug status is now unknown, not "not charging".
+- The diagnostics file lists the numbers of the active services that the integration does not use, to help with other models.
+- These three come from the work of apbarratt in [#170](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/170).
+
 **31 December 2026, version 0.10.0-beta.4**
 - New sensor for the hazard lights, from data that was already read.
 - API notes: more endpoints tried, with what they answer.
@@ -194,6 +200,7 @@ Except for English and Italian, the names of the entities added by this fork wer
 - [dan-r](https://github.com/dan-r), author of the [original integration](https://github.com/dan-r/HomeAssistant-NissanConnect), and everyone who contributed to it.
 - [mitchellrj](https://github.com/mitchellrj/kamereon-python) and [tobiaswk](https://github.com/Tobiaswk/dartnissanconnect), whose work the original is based on.
 - [jmrplens](https://github.com/jmrplens), who found the list of single trips, and [paoloavezzano](https://github.com/paoloavezzano): they both tested the additions on their cars.
+- [apbarratt](https://github.com/apbarratt), whose work for the Leaf 2026 gave this fork the late creation of sensors.
 - The additions were written with the help of [Claude Code](https://claude.com/claude-code).
 
 License: see [LICENSE.md](LICENSE.md).

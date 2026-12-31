@@ -1,6 +1,6 @@
 import pytest
 from datetime import datetime, timezone
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 from homeassistant.const import (
     PERCENTAGE, UnitOfLength, UnitOfVolume)
@@ -39,8 +39,8 @@ def mock_hass():
                         features=[Feature.BATTERY_STATUS, Feature.DRIVING_JOURNEY_HISTORY]
                     )
                 },
-                'coordinator_fetch': AsyncMock(),
-                'coordinator_statistics': AsyncMock()
+                'coordinator_fetch': MagicMock(),
+                'coordinator_statistics': MagicMock()
             }
         }
     }

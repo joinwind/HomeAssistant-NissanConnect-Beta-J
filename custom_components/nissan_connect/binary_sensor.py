@@ -1,8 +1,7 @@
 """Support for Kamereon cars."""
 from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
-from homeassistant.const import STATE_UNKNOWN
 
-from .base import KamereonEntity
+from .base import KamereonEntity, async_discover_entities
 from .kamereon import ChargingStatus, Door, PluggedStatus, LockStatus, Feature
 from .const import DOMAIN, DATA_VEHICLES, DATA_COORDINATOR_FETCH
 
@@ -13,34 +12,33 @@ async def async_setup_entry(hass, config, async_add_entities):
     data = hass.data[DOMAIN][account_id][DATA_VEHICLES]
     coordinator = hass.data[DOMAIN][account_id][DATA_COORDINATOR_FETCH]
 
-    entities = []
+    async_discover_entities(config, coordinator, data, async_add_entities, _discover)
 
-    for vehicle in data:
-        if Feature.BATTERY_STATUS in data[vehicle].features:
-            entities += [ChargingStatusEntity(coordinator, data[vehicle]),
-                         PluggedStatusEntity(coordinator, data[vehicle])]
-        if Feature.LOCK_STATUS_CHECK in data[vehicle].features:
-            entities += [LockStatusEntity(coordinator, data[vehicle])]
-        if data[vehicle].hvac_status is not None:
-            entities += [ClimateActiveEntity(coordinator, data[vehicle])]
-        if data[vehicle].windows:
-            entities += [WindowEntity(coordinator, data[vehicle], key) for key in data[vehicle].windows]
-        if data[vehicle].door_locks:
-            entities += [DoorLockEntity(coordinator, data[vehicle], key) for key in data[vehicle].door_locks]
-        if data[vehicle].tyre_warning is not None:
-            entities += [TyreWarningEntity(coordinator, data[vehicle])]
 
-    for vehicle in data:
-        if data[vehicle].warning_lamps is not None:
-            entities.append(WarningLampsEntity(coordinator, data[vehicle]))
-        if data[vehicle].engine_hood is not None:
-            entities.append(EngineHoodEntity(coordinator, data[vehicle]))
-        if data[vehicle].hazard_lamps in ('on', 'off'):
-            entities.append(HazardLampsEntity(coordinator, data[vehicle]))
-        entities += [DoorEntity(coordinator, data[vehicle], door)
-                     for door, status in data[vehicle].door_status.items() if status is not None]
-
-    async_add_entities(entities, update_before_add=True)
+def _discover(vehicle, add):
+    """Add the entities this vehicle has data for."""
+    if Feature.BATTERY_STATUS in vehicle.features:
+        add(ChargingStatusEntity)
+        add(PluggedStatusEntity)
+    if Feature.LOCK_STATUS_CHECK in vehicle.features:
+        add(LockStatusEntity)
+    if vehicle.hvac_status is not None:
+        add(ClimateActiveEntity)
+    for key in vehicle.windows or ():
+        add(WindowEntity, key)
+    for key in vehicle.door_locks or ():
+        add(DoorLockEntity, key)
+    if vehicle.tyre_warning is not None:
+        add(TyreWarningEntity)
+    if vehicle.warning_lamps is not None:
+        add(WarningLampsEntity)
+    if vehicle.engine_hood is not None:
+        add(EngineHoodEntity)
+    if vehicle.hazard_lamps in ('on', 'off'):
+        add(HazardLampsEntity)
+    for door, status in vehicle.door_status.items():
+        if status is not None:
+            add(DoorEntity, door)
 
 
 class ChargingStatusEntity(KamereonEntity, BinarySensorEntity):
@@ -57,7 +55,7 @@ class ChargingStatusEntity(KamereonEntity, BinarySensorEntity):
     def is_on(self):
         """Return True if the binary sensor is on."""
         if self.vehicle.charging is None:
-            return STATE_UNKNOWN
+            return None
         return self.vehicle.charging is ChargingStatus.CHARGING
 
     @property
@@ -156,7 +154,7 @@ class PluggedStatusEntity(KamereonEntity, BinarySensorEntity):
     def is_on(self):
         """Return True if the binary sensor is on."""
         if self.vehicle.plugged_in is None:
-            return STATE_UNKNOWN
+            return None
         return self.vehicle.plugged_in is PluggedStatus.PLUGGED
 
     @property
