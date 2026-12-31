@@ -10,6 +10,7 @@ from .const import DOMAIN, DATA_VEHICLES, DATA_COORDINATOR_FETCH, DATA_COORDINAT
 TO_REDACT = {
     "email",
     "password",
+    "unlock_code",
     "vin",
     "user_id",
     "nickname",

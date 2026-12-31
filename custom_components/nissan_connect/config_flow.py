@@ -1,6 +1,6 @@
 import voluptuous as vol
 from homeassistant.config_entries import (ConfigFlow, OptionsFlow)
-from .const import DOMAIN, CONFIG_VERSION, DEFAULT_INTERVAL_POLL, DEFAULT_INTERVAL_CHARGING, DEFAULT_INTERVAL_STATISTICS, DEFAULT_INTERVAL_FETCH, DEFAULT_REGION, REGIONS
+from .const import CONF_REMOTE_LOCK, CONF_UNLOCK_CODE, DOMAIN, CONFIG_VERSION, DEFAULT_INTERVAL_POLL, DEFAULT_INTERVAL_CHARGING, DEFAULT_INTERVAL_STATISTICS, DEFAULT_INTERVAL_FETCH, DEFAULT_REGION, REGIONS
 from .kamereon import NCISession, NissanAuthError
 import homeassistant.helpers.config_validation as cv
 from homeassistant.helpers import selector
@@ -146,6 +146,10 @@ class NissanOptionsFlow(OptionsFlow):
                     options.pop('email', None)
                     options.pop('password', None)
 
+                # An empty field is not sent: it means no code
+                if CONF_REMOTE_LOCK in options:
+                    options.setdefault(CONF_UNLOCK_CODE, "")
+
                 # Update data
                 data.update(options)
                 self.hass.config_entries.async_update_entry(
@@ -174,6 +178,15 @@ class NissanOptionsFlow(OptionsFlow):
                 vol.Required(
                     "interval_statistics", default=self._config_entry.data.get("interval_statistics", DEFAULT_INTERVAL_STATISTICS)
                 ): vol.All(int, vol.Range(min=1)),
+                vol.Required(
+                    CONF_REMOTE_LOCK, default=self._config_entry.data.get(CONF_REMOTE_LOCK, False)
+                ): bool,
+                vol.Optional(
+                    CONF_UNLOCK_CODE,
+                    description={"suggested_value": self._config_entry.data.get(CONF_UNLOCK_CODE, "")}
+                ): selector.TextSelector(
+                    selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+                ),
                 # Excluded from config flow under #61
                 # vol.Required(
                 #     "imperial_distance", default=self._config_entry.data.get("imperial_distance", False)): bool

@@ -46,12 +46,16 @@
                     "interval_charging": "Polling interval tijdens laden (Minuten))",
                     "interval_statistics": "Update-interval voor dagelijkse/maandelijkse statistieken (Minuten)",
                     "interval_fetch": "Update-interval (Minuten)",
-                    "imperial_distance": "Gebruik imperiale afstandseenheden"
+                    "imperial_distance": "Gebruik imperiale afstandseenheden",
+                    "remote_lock": "Deuren vergrendelen en ontgrendelen",
+                    "unlock_code": "Ontgrendelcode (optioneel)"
                 },
                 "data_description": {
                     "password": "Als u uw inloggegevens niet wijzigt, laat u het wachtwoordveld leeg.",
                     "interval_charging": "Bij elke polling-interval wordt de auto gewekt en worden de nieuwste gegevens opgevraagd.",
-                    "interval_statistics": "Bij elk update-interval worden de nieuwste gegevens opgehaald bij Nissan, zonder de auto te wekken."
+                    "interval_statistics": "Bij elk update-interval worden de nieuwste gegevens opgehaald bij Nissan, zonder de auto te wekken.",
+                    "remote_lock": "Voegt een slot voor de deuren toe, bij auto's die dit zonder de pincode van de app toestaan. Wie Home Assistant bedient, kan dan de auto openen.",
+                    "unlock_code": "Indien ingesteld vraagt Home Assistant erom bij het ontgrendelen. Het is niet de pincode van de Nissan-app. Laat leeg voor geen code."
                 }
             }
         },
@@ -199,6 +203,11 @@
             },
             "monthly_trips": {
                 "name": "Maandelijkse ritten"
+            }
+        },
+        "lock": {
+            "doors": {
+                "name": "Deuren"
             }
         }
     },

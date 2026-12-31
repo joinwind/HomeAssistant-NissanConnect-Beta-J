@@ -103,7 +103,8 @@ Every new feature comes with its own tests, in a new file (so there are no confl
 - Follow PRs 180–186 and the maintainer's replies (the owner pastes the comments). PR 163 (another author) conflicts with 181 and 182.
 - Propose the local additions not yet sent, one PR each, with the same no-conflict method (postponed by the owner).
 - Possible additions to the documentation (186): no quarterly summaries, service sub-features carry no extra data.
-- Not done by choice: lock/unlock buttons (service 878 is declared), send-destination to the car (880).
+- Lock and unlock (`lock.py`, service 878): only `ccsGen` 1, off by default, optional unlock code. Not tried on the car yet. Never send the command without the owner's explicit approval.
+- Not done by choice: send-destination to the car (880).
 - Warning lamps have only been seen all off: the "on" path and the meaning of `oilPressureSwitch` (it is 1 when everything is fine) are unconfirmed.
 
 ## Where things are

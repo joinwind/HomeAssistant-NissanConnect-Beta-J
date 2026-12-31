@@ -49,7 +49,7 @@ Names the app uses for the numbers that matter here (new numbering, then old whe
 | 886 | remote status check | 202 | `LOCK_STATUS_CHECK`, `TEMPERATURE` |
 | 883 | remote control horn and lights | 97 | `HORN_AND_LIGHTS` |
 | 891 | driving history | 235 | `DRIVING_JOURNEY_HISTORY` |
-| 878 | remote control lock/unlock, vehicle lock status | 27 | lock and unlock commands (not in the integration) |
+| 878 | remote control lock/unlock, vehicle lock status | 27 | lock and unlock commands (only on `ccsGen` 1, off by default) |
 | 876 | vehicle health | 18 | health report |
 | 884 / 893 / 894 | curfew alert / zone alert / speed alert | 98 / 281 / 282 | restrictions |
 | 885 | maintenance alert | 101 | |
@@ -204,6 +204,14 @@ Read once on the 2025 car. Nothing here adds data about the car.
 `POST v1/cars/{vin}/actions/...` on the car adapter: `horn-lights` (tested, works), `refresh-location`, `refresh-battery-status`, `refresh-hvac-status`, `refresh-lock-status`, `wake-up-vehicle` (used by the integration), `lock-unlock`, `hvac-start`, `engine-start`, `request-res-status`, `charging-start`, `minimum-charge`, `send-navigation`, and the schedule ones. The body is JSON:API: `{"data": {"type": "...", "attributes": {...}}}`, `Content-Type: application/vnd.api+json`. `hvac-start` has `type: "HvacStart"` and the attributes `action` (`start`, `stop`, `adjust`, `cancel`), `targetTemperature`, `startDateTime`.
 
 Tested on the Qashqai: `hvac-start` with `cancel` gave 403. `lock-unlock` was not sent.
+
+`lock-unlock`, read from the app 4.0.0: type `LockUnlock`, attributes `action` (`lock` or `unlock`) and `target` (`doors_hatch`).
+
+- `ccsGen` 1 (the cars with the renumbered services): both commands go out **without** `srp`. The owner of a Patrol Y63 reports that both work (dan-r #111).
+- Other platforms: an `srp` proof of the PIN is needed, bound to `{vin}/RLU/Lock` or `{vin}/RLU/Unlock` (dan-r #122).
+- To unlock on `ccsGen` 1, the app first wants the phone to be registered by email, but on combustion cars that have service 886 the command carries no `deviceId`. Whether the server checks it is not known.
+- Service 909 is about the route planner ("SRP" also means *smart route planner* in the app), not about the PIN.
+- The result is on another server: `GET v1/cars/{vin}/actions/status?actionId=...` on the action polling server, with `COMPLETED`, `REJECTED` or `CANCELLED` as final states.
 
 There are also endpoints that change the owner's settings (restrictions, reminders, cost per unit, nickname) and endpoints that manage access and the car (delegated users, digital key, unpair, data reset). They are not described here on purpose.
 

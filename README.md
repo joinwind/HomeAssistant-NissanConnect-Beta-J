@@ -24,11 +24,15 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 | **Last trip**: real end time and distance of each trip of the last 10 days | only here; similar to [#192](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/192) and [#193](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/193) by other authors |
 | **Driving time, fuel used, consumption and average speed**, per day and per month | only here |
 | **Doors and trunk** open or closed, **hazard lights** | only here; similar to [#170](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/170) by another author |
+| **Lock and unlock the doors** on recent cars, off by default | only here; similar to [#111](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/111) by another author, which works on a Patrol Y63 |
 | **Service due mileage**, climate control state, times of the latest location and door data | only here |
 
 [#189](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/189) fixes the unit tests of the original project.
 
 ### Latest news
+
+**31 December 2026, version 0.10.0-beta.8**
+- **Lock and unlock the doors**, off by default: see [Remote lock](#remote-lock). Only for the recent cars that do it without the PIN of the app. **Not tried on a car with this integration yet.**
 
 **31 December 2026, version 0.10.0-beta.7**
 - Yearly distance, trips, driving time and fuel used. They add up the monthly figures of Nissan since 1 January, because the yearly summary of Nissan stopped halfway on one car.
@@ -90,7 +94,7 @@ I own **one car**, so I cannot test the others. This is what is known today:
 | Leaf 2022, Ariya, X-Trail 2024, Juke 2021, Micra EV 2025 | Tested by others with the **original integration**, not with this fork |
 | Leaf 2026 | **Expected, not tested**: battery level, range and charging, from the reports in [#137](https://github.com/dan-r/HomeAssistant-NissanConnect/issues/137) and [#170](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/170) |
 | Townstar EV | **Expected, not tested**: battery level, range and charging, from [#110](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/110) |
-| Other recent cars with renumbered services (Qashqai 2026, Ariya 2025 or later, Patrol Y63) | **Expected, not tested**: location, locks, trips. The climate and lock commands of the Patrol are not included |
+| Other recent cars with renumbered services (Qashqai 2026, Ariya 2025 or later, Patrol Y63) | **Expected, not tested**: location, locks, trips. The climate command of the Patrol is not included |
 
 Known limit: on the Micra EV "Charging" can stay unknown, because Nissan sends the same code while the car charges and while it does not ([#187](https://github.com/dan-r/HomeAssistant-NissanConnect/issues/187)).
 
@@ -190,6 +194,16 @@ An entity appears only if your car sends that data. **★** marks the ones added
 - **Climate**, if the car has remote climate control.
 - **Device tracker** with the position of the car.
 - **Buttons**: update data, flash lights, honk horn, start charge.
+- **★ Lock** of the doors, only if you turn it on.
+
+### Remote lock
+
+Turn on *Lock and unlock the doors* in the options of the integration. The lock appears only if the car is on the newest connected platform (`ccsGen` 1 in the diagnostics file) and has services 878 and 886. Older cars need the PIN of the app and are not supported here: for those, see [#122](https://github.com/dan-r/HomeAssistant-NissanConnect/pull/122).
+
+- **Whoever controls your Home Assistant can open the car.** Turn it on only if you need it, and think twice before you expose the lock to voice assistants or put unlocking in an automation.
+- **Unlock code**, optional: Home Assistant asks for it to unlock. It protects the button, not the server: an administrator of Home Assistant can change it.
+- In the app, a phone must be registered by email before it can unlock. The command itself does not carry the phone on these cars, so the integration cannot register anything, and Nissan could refuse it.
+- A command is sent once and never repeated. The lock shows the state that Nissan reports, and gives an error if the car refuses or does not confirm.
 
 ### Good to know
 
@@ -197,7 +211,7 @@ An entity appears only if your car sends that data. **★** marks the ones added
 - **Last notification** shows only the kind and the time of the messages, never their text, which can hold addresses.
 - **Area limits** has the position and the address of each zone as attributes. Pull request #183 leaves them out; here they are kept. Mind this when you share your screen or your data.
 - **Fuel quantity** can be 0 or missing on some cars even with fuel in the tank.
-- Locking, unlocking and remote engine start are not available.
+- Remote engine start is not available.
 
 ## Documentation
 

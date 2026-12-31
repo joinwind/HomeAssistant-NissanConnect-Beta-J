@@ -103,7 +103,8 @@ Ogni nuova funzione va con i suoi test, in un file nuovo (così non nascono conf
 - Seguire le PR 180–186 e le risposte del manutentore (il proprietario incolla i commenti). PR 163 (altro autore) è in conflitto con 181 e 182.
 - Proporre le aggiunte locali non ancora inviate, una PR per voce, con lo stesso metodo senza conflitti (rinviato dal proprietario).
 - Possibili aggiunte alla documentazione (186): riepiloghi trimestrali assenti, sotto-funzioni dei servizi senza dati aggiuntivi.
-- Non fatto per scelta: pulsanti di blocco/sblocco (servizio 878 dichiarato), invio destinazione all'auto (880).
+- Blocco e sblocco (`lock.py`, servizio 878): solo `ccsGen` 1, spento di serie, codice di sblocco facoltativo. Non ancora provato sull'auto. Mai inviare il comando senza un ok esplicito del proprietario.
+- Non fatto per scelta: invio destinazione all'auto (880).
 - Il dato delle spie è visto solo con tutte spente: il percorso "acceso" e il significato di `oilPressureSwitch` (vale 1 con tutto a posto) non sono confermati.
 
 ## Dove sono le cose

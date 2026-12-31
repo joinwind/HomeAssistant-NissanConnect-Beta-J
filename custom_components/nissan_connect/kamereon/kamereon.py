@@ -25,7 +25,13 @@ _LOGGER = logging.getLogger(__name__)
 RESTRICTION_SERVICES = {'98', '281', '282', '884', '893', '894'}
 
 # Renumbered services the integration uses, see Vehicle.__init__
-RENUMBERED_SERVICES = {'874', '883', '886', '891'}
+RENUMBERED_SERVICES = {'874', '878', '883', '886', '891'}
+
+# The connected car platform with the renumbered services, as in ccsGen
+CCS2 = '1'
+
+# The states in which a command sent to the car is over
+FINAL_ACTION_STATUSES = ('COMPLETED', 'REJECTED', 'CANCELLED', 'TIMEOUT')
 
 # Cockpit API versions to try, in order. Renault-derived gateways (the RVG
 # fitted to the Townstar and the new Micra) only implement v2 and answer v1
@@ -514,6 +520,11 @@ class Vehicle:
         _LOGGER.debug("Active features: %s", self.features)
 
         self.can_generation = data.get('canGeneration')
+        ccs_generation = data.get('ccsGen')
+        self.ccs_generation = None if ccs_generation is None else str(ccs_generation)
+        # 878 is remote lock and unlock, 886 the remote status check: the app
+        # asks for both
+        self._has_remote_lock_services = {'878', '886'} <= declared
         self.color = data.get('color')
         self.energy = data.get('energy')
         self.vehicle_gateway = data.get('carGateway')
@@ -1146,22 +1157,27 @@ class Vehicle:
             raise ValueError(body['errors'])
         return body
 
-    def lock_unlock(self, srp: str, action: str, group: LockableDoorGroup=None):
-        if Feature.APP_DOOR_LOCKING not in self.features:
-            return
-        assert action in ('lock', 'unlock')
-        if group is None:
-            group = LockableDoorGroup.DOORS_AND_HATCH
+    @property
+    def supports_remote_lock(self):
+        """Whether the doors can be locked without the PIN of the app.
+
+        The app asks for its PIN (an SRP proof) on the older platforms, which
+        this does not implement. On CCS2 cars it sends the command without.
+        """
+        return self.ccs_generation == CCS2 and self._has_remote_lock_services
+
+    def lock_unlock(self, action: str, group: LockableDoorGroup=LockableDoorGroup.DOORS_AND_HATCH):
+        """Lock or unlock the car. Return the ID to follow the command with."""
+        if action not in ('lock', 'unlock'):
+            raise ValueError("The action must be lock or unlock")
+        if not self.supports_remote_lock:
+            raise ValueError("This car cannot be locked without the PIN of the app")
         resp = self._post(
-            '{}v1/cars/{}/actions/lock-unlock"'.format(self.session.settings['car_adapter_base_url'], self.vin),
+            '{}v1/cars/{}/actions/lock-unlock'.format(self.session.settings['car_adapter_base_url'], self.vin),
             data=json.dumps({
                 'data': {
                     'type': 'LockUnlock',
-                    'attributes': {
-                        'lock': action,
-                        'doorType': group.value,
-                        'srp': srp
-                    }
+                    'attributes': {'action': action, 'target': group.value}
                 }
             }),
             headers={'Content-Type': 'application/vnd.api+json'}
@@ -1169,13 +1185,37 @@ class Vehicle:
         body = resp.json()
         if 'errors' in body:
             raise ValueError(body['errors'])
-        return body
+        return body.get('data', {}).get('id')
 
-    def lock(self, srp: str, group: LockableDoorGroup=None):
-        return self.lock_unlock(srp, 'lock', group)
+    def wait_for_action(self, action_id, timeout=60, interval=2):
+        """Return the final status of a command and its error code.
 
-    def unlock(self, srp: str, group: LockableDoorGroup=None):
-        return self.lock_unlock(srp, 'unlock', group)
+        The status is None when there is no final answer in time: the car may
+        have carried out the command or not.
+        """
+        deadline = time.monotonic() + timeout
+        while action_id and time.monotonic() < deadline:
+            time.sleep(interval)
+            try:
+                resp = self._request(
+                    'GET',
+                    '{}v1/cars/{}/actions/status'.format(self.session.settings['action_status_base_url'], self.vin),
+                    params={'actionId': action_id},
+                    headers={'Content-Type': 'application/vnd.api+json'},
+                    max_retries=1
+                )
+                data = resp.json().get('data') or {}
+            except NissanAuthError:
+                raise
+            except (requests.RequestException, ValueError) as error:
+                _LOGGER.debug("No command status for #%s: %s", self.vin[-3:], redact_vin(error, self.vin))
+                continue
+            # Nothing is there in the first seconds: the service answers 404
+            attributes = data.get('attributes') or data
+            status = str(attributes.get('status') or '').upper()
+            if status in FINAL_ACTION_STATUSES:
+                return status, attributes.get('errorCode')
+        return None, None
 
     def fetch_hvac_status(self):
         # The new Micra only lists CLIMATE_ON_OFF, not the two temperature

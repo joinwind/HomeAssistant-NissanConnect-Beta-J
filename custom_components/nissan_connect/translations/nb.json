@@ -46,12 +46,16 @@
             "interval_charging": "Oppdateringsfrekvens under lading for henting av data (i minutter)",
             "interval_statistics": "Oppdateringsfrekvens for daglig / månedlig statistikk (i minutter)",
             "interval_fetch": "Oppdateringsfrekvens for henting av data (i minutter)",
-            "imperial_distance": "Bruk Britiske/Amerikanske (Imperial) måleenheter"
+            "imperial_distance": "Bruk Britiske/Amerikanske (Imperial) måleenheter",
+            "remote_lock": "Lås og lås opp dørene",
+            "unlock_code": "Kode for opplåsing (valgfritt)"
           },
           "data_description": {
             "password": "La stå tomt hvis du ikke skal oppdatere innloggingsinformasjon",
             "interval_charging": "Bilen vil vekkes ved hver spørring, som angitt i oppdateringsfrekvensen",
-            "interval_statistics": "Ved oppdatering av statistikk blir data forespurt fra Nissan, men bilen blir ikke vekket."
+            "interval_statistics": "Ved oppdatering av statistikk blir data forespurt fra Nissan, men bilen blir ikke vekket.",
+            "remote_lock": "Legger til en lås for dørene på biler som tillater det uten appens PIN-kode. Den som styrer Home Assistant, kan da åpne bilen.",
+            "unlock_code": "Hvis den er satt, ber Home Assistant om den ved opplåsing. Det er ikke PIN-koden til Nissan-appen. La feltet stå tomt for ingen kode."
           }
         }
       },
@@ -200,6 +204,11 @@
         "monthly_trips": {
           "name": "Månedlige turer"
         }
+      },
+      "lock": {
+          "doors": {
+              "name": "Dører"
+          }
       }
     },
     "selector": {

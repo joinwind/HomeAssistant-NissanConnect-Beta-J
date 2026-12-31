@@ -20,6 +20,11 @@ async def async_update_listener(hass, entry):
     config = entry.data
     account_id = config['email']
 
+    # The lock entity comes and goes with its option
+    if bool(config.get(CONF_REMOTE_LOCK)) != hass.data[DOMAIN][account_id].get(CONF_REMOTE_LOCK, False):
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
+
     sessions = {
         vehicle.session
         for vehicle in hass.data[DOMAIN][account_id][DATA_VEHICLES].values()
@@ -69,7 +74,8 @@ async def async_setup_entry(hass, entry):
     )
 
     data = hass.data[DOMAIN][account_id] = {
-        DATA_VEHICLES: {}
+        DATA_VEHICLES: {},
+        CONF_REMOTE_LOCK: bool(config.get(CONF_REMOTE_LOCK)),
     }
 
     _LOGGER.info("Logging in to service")

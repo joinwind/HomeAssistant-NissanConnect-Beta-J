@@ -1,6 +1,9 @@
 DOMAIN = "nissan_connect"
 CONFIG_VERSION = 1
-ENTITY_TYPES = ["binary_sensor", "sensor", "button", "climate", "device_tracker"]
+ENTITY_TYPES = ["binary_sensor", "sensor", "button", "climate", "device_tracker", "lock"]
+
+CONF_REMOTE_LOCK = "remote_lock"
+CONF_UNLOCK_CODE = "unlock_code"
 
 DATA_VEHICLES = "vehicles"
 DATA_COORDINATOR_FETCH = "coordinator_fetch"

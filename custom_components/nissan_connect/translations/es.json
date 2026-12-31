@@ -46,12 +46,16 @@
                     "interval_charging": "Intervalo de sondeo durante la carga (minutos)",
                     "interval_statistics": "Intervalo de actualización de estadísticas diarias/mensuales (minutos)",
                     "interval_fetch": "Intervalo de actualización (minutos)",
-                    "imperial_distance": "Usar unidades de distancia imperiales"
+                    "imperial_distance": "Usar unidades de distancia imperiales",
+                    "remote_lock": "Bloquear y desbloquear las puertas",
+                    "unlock_code": "Código de desbloqueo (opcional)"
                 },
                 "data_description": {
                     "password": "Si no va a cambiar sus credenciales, deje el campo de contraseña vacío.",
                     "interval_charging": "El automóvil se despertará y se solicitarán nuevos datos en cada intervalo de sondeo.",
-                    "interval_statistics": "En los intervalos de actualización, se obtendrán los datos más recientes de Nissan, pero el automóvil no se activará."
+                    "interval_statistics": "En los intervalos de actualización, se obtendrán los datos más recientes de Nissan, pero el automóvil no se activará.",
+                    "remote_lock": "Añade una cerradura para las puertas, en los coches que lo permiten sin el PIN de la aplicación. Quien controle Home Assistant podrá abrir el coche.",
+                    "unlock_code": "Si se define, Home Assistant lo pide para desbloquear. No es el PIN de la aplicación de Nissan. Déjalo vacío para no usar código."
                 }
             }
         },
@@ -199,6 +203,11 @@
             },
             "monthly_trips": {
                 "name": "Viajes Mensuales"
+            }
+        },
+        "lock": {
+            "doors": {
+                "name": "Puertas"
             }
         }
     },  

@@ -15,7 +15,8 @@ SETTINGS_MAP = {
             'car_adapter_base_url': 'https://alliance-platform-caradapter-prod.apps.eu2.kamereon.io/car-adapter/',
             'notifications_base_url': 'https://alliance-platform-notifications-prod.apps.eu2.kamereon.io/notifications/',
             'user_adapter_base_url': 'https://alliance-platform-usersadapter-prod.apps.eu2.kamereon.io/user-adapter/',
-            'user_base_url': 'https://nci-bff-web-prod.apps.eu2.kamereon.io/bff-web/'
+            'user_base_url': 'https://nci-bff-web-prod.apps.eu2.kamereon.io/bff-web/',
+            'action_status_base_url': 'https://alliance-platform-action-status-polling-prod.apps.eu2.kamereon.io/'
         }
     }
 }

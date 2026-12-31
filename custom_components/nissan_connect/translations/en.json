@@ -46,12 +46,16 @@
             "interval_charging": "Polling interval while charging (minutes)",
             "interval_statistics": "Update interval for daily/monthly statistics (minutes)",
             "interval_fetch": "Update interval (minutes)",
-            "imperial_distance": "Use imperial distance units (miles)"
+            "imperial_distance": "Use imperial distance units (miles)",
+            "remote_lock": "Lock and unlock the doors",
+            "unlock_code": "Unlock code (optional)"
           },
           "data_description": {
             "password": "If you are not changing your credentials, leave the password field empty.",
             "interval_charging": "The car will be woken up and new data requested at every polling interval. 0 = Polling disabled",
-            "interval_statistics": "On update intervals, the latest data will be fetched from Nissan but the car will not be woken up."
+            "interval_statistics": "On update intervals, the latest data will be fetched from Nissan but the car will not be woken up.",
+            "remote_lock": "Adds a lock for the doors, on the cars that support it without the PIN of the app. Whoever controls Home Assistant can then open the car.",
+            "unlock_code": "If set, Home Assistant asks for it to unlock. It is not the PIN of the Nissan app. Leave empty for no code."
           }
         }
       },
@@ -200,6 +204,11 @@
         "speed_limit": {"name": "Speed limit"},
         "curfew": {"name": "Curfew"},
         "area_restrictions": {"name": "Area limits"}
+      },
+      "lock": {
+          "doors": {
+              "name": "Doors"
+          }
       }
     },
     "selector": {
