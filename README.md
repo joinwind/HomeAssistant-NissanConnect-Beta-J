@@ -35,6 +35,7 @@ _This integration is only for vehicles that use the NissanConnect Services / MyN
 - The limits set in the app are requested only when the car has one of those services active, so there are no more repeated warnings in the log.
 - The list of the latest notifications is no longer stored in the Home Assistant database.
 - The diagnostics file no longer contains the limits set in the app, which can hold the address of a zone. **Do not share files downloaded with an earlier version of this fork.**
+- Tyre pressures and warning lamps now come from a single request to Nissan (suggested by paoloavezzano).
 - The names of the new entities are translated into all eleven languages.
 - Danish and Norwegian now work: their files had codes that Home Assistant does not use (`dk` and `no` instead of `da` and `nb`).
 - API notes extended with reports from two more Qashqai owners.

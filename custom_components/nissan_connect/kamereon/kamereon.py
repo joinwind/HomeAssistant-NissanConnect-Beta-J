@@ -573,6 +573,7 @@ class Vehicle:
         self.windows = None
         self.door_locks = None
         self.engine_oil_range = None
+        self._health_answers = None
         self.restrictions = None
         # Without one of these services the limits answer 403 on every update
         self.restrictions_available = any(
@@ -682,6 +683,8 @@ class Vehicle:
         # The battery is the one the integration cannot do without. The rest
         # is optional: a car with its privacy mode on answers 403 for the
         # location, and that must not stop the other data from loading.
+        # The lamps and the tyres come from the same report: ask for it once
+        self._health_answers = {}
         try:
             self.fetch_warning_lamps()
         except NissanAuthError:
@@ -701,6 +704,7 @@ class Vehicle:
                 _LOGGER.warning("%s failed for #%s, keeping the other data: %s",
                               fetch.__name__, self.vin[-3:],
                               redact_vin(error, self.vin))
+        self._health_answers = None
 
     def refresh_fetch(self, check_interval=10, max_attempts=5):
         """Wake the vehicle and update data repeatedly until new data is fetched or timeout is reached."""
@@ -847,6 +851,22 @@ class Vehicle:
             raise
 
     def _get_health_status(self, version, max_retries=3):
+        """Return the answer of a version, asking only once during fetch_all."""
+        answers = self._health_answers
+        if answers is None:
+            return self._request_health_status(version, max_retries)
+        if version not in answers:
+            try:
+                answers[version] = self._request_health_status(version, max_retries)
+            except NissanAuthError:
+                raise
+            except Exception as error:
+                answers[version] = error
+        if isinstance(answers[version], Exception):
+            raise answers[version]
+        return answers[version]
+
+    def _request_health_status(self, version, max_retries):
         resp = self._request(
             'GET',
             '{}{}/cars/{}/health-status'.format(self.session.settings['user_base_url'], version, self.vin),

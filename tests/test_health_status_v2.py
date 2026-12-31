@@ -1,6 +1,8 @@
 """The health report is read from v2 of the endpoint, with v1 as the fallback."""
 import datetime
 import logging
+from contextlib import ExitStack
+from unittest.mock import patch
 
 import pytest
 import requests
@@ -153,3 +155,43 @@ def test_the_log_tells_which_version_had_the_data(vehicle, requests_mock, caplog
 
     assert "health-status v2 has tyrePressure for #VIN" in caplog.text
     assert "health-status v2 has no malfunctionIndicatorLamps for #VIN, trying v1" in caplog.text
+
+
+@pytest.fixture
+def other_data(vehicle):
+    """Leave only the health report to be fetched."""
+    names = ("notifications_summary", "battery_status", "cockpit", "location",
+             "hvac_status", "lock_status", "vehicle_status", "restrictions")
+    with ExitStack() as stack:
+        for name in names:
+            stack.enter_context(patch.object(vehicle, f"fetch_{name}", __name__=f"fetch_{name}"))
+        yield
+
+
+@pytest.mark.usefixtures("other_data")
+def test_an_update_asks_for_the_report_once(vehicle, requests_mock):
+    v1 = requests_mock.get(V1_URL, json=V1_REPORT)
+    v2 = requests_mock.get(V2_URL, json=_v2_report())
+
+    vehicle.fetch_all()
+
+    assert vehicle.tyre_pressures == PRESSURES
+    assert vehicle.warning_lamps == LAMPS
+    assert (v2.call_count, v1.call_count) == (1, 0)
+
+    # The next update must not use the old answer
+    requests_mock.get(V2_URL, json=_v2_report(tyres={**TYRES, "flPressure": 1900}))
+    vehicle.fetch_all()
+    assert vehicle.tyre_pressures["fl"] == 1900
+
+
+@pytest.mark.usefixtures("other_data")
+def test_an_update_tries_each_version_once_when_v2_fails(vehicle, requests_mock):
+    v1 = requests_mock.get(V1_URL, json=V1_REPORT)
+    v2 = requests_mock.get(V2_URL, status_code=404, json={"errors": [{"code": "404"}]})
+
+    vehicle.fetch_all()
+
+    assert vehicle.tyre_pressures == PRESSURES
+    assert vehicle.warning_lamps == LAMPS
+    assert (v2.call_count, v1.call_count) == (1, 1)
