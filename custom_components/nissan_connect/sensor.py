@@ -624,6 +624,10 @@ class TemperatureUpdatedSensor(TimestampSensor, RestoreEntity):
 
     Some cars send a new temperature on every trip but leave the timestamp of
     hvac-status at the last refresh asked by hand, so it cannot be used alone.
+
+    Cars without remote climate refuse a refresh of the temperature. When they
+    wake up for another reason the server can stamp the old temperature with
+    the time of now, so there only a new value counts.
     """
 
     def __init__(self, coordinator, vehicle):
@@ -668,6 +672,8 @@ class TemperatureUpdatedSensor(TimestampSensor, RestoreEntity):
     @property
     def state(self):
         """Return the state."""
+        if self._changed and Feature.CLIMATE_ON_OFF not in self.vehicle.features:
+            return self._changed.isoformat()
         times = [
             t if t.tzinfo else t.replace(tzinfo=timezone.utc)
             for t in (self._changed, self.vehicle.hvac_status_last_updated) if t

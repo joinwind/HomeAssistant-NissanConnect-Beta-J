@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
+from custom_components.nissan_connect.kamereon import Feature
 from custom_components.nissan_connect.sensor import TemperatureUpdatedSensor
 
 # The hvac-status timestamp of a Qashqai J12, stuck for days
@@ -10,8 +11,8 @@ STUCK = datetime(2026, 12, 17, 17, 25, 10, tzinfo=timezone.utc)
 TRIP = datetime(2026, 12, 22, 17, 16, 48, tzinfo=timezone.utc)
 
 
-def _vehicle(temperature=22.0, hvac=STUCK, reported=TRIP):
-    return MagicMock(internal_temperature=temperature,
+def _vehicle(temperature=22.0, hvac=STUCK, reported=TRIP, features=()):
+    return MagicMock(internal_temperature=temperature, features=list(features),
                      hvac_status_last_updated=hvac, last_updated=reported)
 
 
@@ -88,9 +89,20 @@ async def test_missing_temperature_is_not_a_change():
 
 
 @pytest.mark.asyncio
-async def test_newer_timestamp_of_the_car_wins():
+async def test_newer_timestamp_wins_on_a_car_with_remote_climate():
     newer = TRIP + timedelta(hours=2)
-    assert (await _add(_vehicle(hvac=newer))).state == newer.isoformat()
+    vehicle = _vehicle(hvac=newer, features=[Feature.CLIMATE_ON_OFF])
+    assert (await _add(vehicle)).state == newer.isoformat()
+
+
+@pytest.mark.asyncio
+async def test_old_temperature_with_a_new_timestamp_keeps_the_time():
+    """A parked Qashqai J12, woken ten hours after the trip."""
+    vehicle = _vehicle(19.0)
+    sensor = await _add(vehicle)
+    vehicle.hvac_status_last_updated = vehicle.last_updated = TRIP + timedelta(hours=10)
+    sensor._handle_coordinator_update()
+    assert sensor.state == TRIP.isoformat()
 
 
 @pytest.mark.asyncio

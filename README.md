@@ -229,7 +229,7 @@ One command sends several messages. For a command, `kinds` has its `actionType`,
 
 ### Good to know
 
-- **Internal temperature** is the last one the car measured, not the current one. On a Qashqai e-POWER 2026 it changes during a trip, and when you press *Update data*: with the car parked, the new value came about 20 seconds later. Locking or unlocking does not refresh it, and the car can send other data without it. So look at **Temperature updated** for its time, not at *Last updated*. Other cars may behave differently.
+- **Internal temperature** is the last one the car measured, not the current one. On a Qashqai e-POWER 2026 it changes during a trip. With the car parked, *Update data* brings a new value only sometimes, and Nissan refuses a request for the temperature alone. Locking or unlocking does not refresh it, and the car can send other data without it. So look at **Temperature updated** for its time, not at *Last updated*. Other cars may behave differently.
 - **Last trip** shows when the latest trip ended. Its `recent` attribute lists the trips of the last 10 days with end time and distance, useful for a trip diary. Nissan does not send the start, the fuel or the position of a single trip, and now and then a trip of 0 km appears.
 - **Last notification** shows only the kind and the time of the messages, never their text, which can hold addresses.
 - **Area limits** has the position and the address of each zone as attributes. Pull request #183 leaves them out; here they are kept. Mind this when you share your screen or your data.

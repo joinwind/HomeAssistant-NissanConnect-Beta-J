@@ -2,6 +2,11 @@
 
 The newest version is at the top.
 
+## 0.10.0-beta.17 (1 January 2027)
+
+- **"Temperature updated" no longer shows a new time for an old temperature.** With the car parked, *Update data* can bring back the temperature of the last trip with the time of now. On cars without remote climate the time now moves only when the temperature changes.
+- Those cars cannot be asked for a new temperature: on a Qashqai e-POWER 2026 Nissan refuses the request.
+
 ## 0.10.0-beta.16 (31 December 2026)
 
 - The event `nissan_connect_push` now also has the result of a command, in `actionStatus`: for example `COMPLETED` or `REJECTED`. So an automation can tell you whether the command worked.
