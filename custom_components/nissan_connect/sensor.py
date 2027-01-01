@@ -619,15 +619,19 @@ class TimestampSensor(KamereonEntity, SensorEntity):
         return val.isoformat()
 
 
+# Models seen to send the temperature of the last trip with the time of now when
+# they are woken up while parked. By model code, only where it was verified:
+# J12 is the Qashqai.
+STAMPS_OLD_TEMPERATURE = ('J12',)
+
+
 class TemperatureUpdatedSensor(TimestampSensor, RestoreEntity):
     """When the interior temperature last changed.
 
     Some cars send a new temperature on every trip but leave the timestamp of
     hvac-status at the last refresh asked by hand, so it cannot be used alone.
 
-    Cars without remote climate refuse a refresh of the temperature. When they
-    wake up for another reason the server can stamp the old temperature with
-    the time of now, so there only a new value counts.
+    On the models of STAMPS_OLD_TEMPERATURE only a new value counts.
     """
 
     def __init__(self, coordinator, vehicle):
@@ -672,7 +676,7 @@ class TemperatureUpdatedSensor(TimestampSensor, RestoreEntity):
     @property
     def state(self):
         """Return the state."""
-        if self._changed and Feature.CLIMATE_ON_OFF not in self.vehicle.features:
+        if self._changed and (self.vehicle.model_code or '').upper().startswith(STAMPS_OLD_TEMPERATURE):
             return self._changed.isoformat()
         times = [
             t if t.tzinfo else t.replace(tzinfo=timezone.utc)

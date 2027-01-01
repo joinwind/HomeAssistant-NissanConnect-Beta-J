@@ -2,6 +2,10 @@
 
 The newest version is at the top.
 
+## 0.10.0-beta.18 (1 January 2027)
+
+- **The change of beta.17 to "Temperature updated" now applies only to the Qashqai J12**, the only model where the problem was seen. All other cars, like the Leaf, show the time sent by Nissan again, as before. If your parked car also shows an old temperature with a new time, please [open an issue](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues).
+
 ## 0.10.0-beta.17 (1 January 2027)
 
 - **"Temperature updated" no longer shows a new time for an old temperature.** With the car parked, *Update data* can bring back the temperature of the last trip with the time of now. On cars without remote climate the time now moves only when the temperature changes.
