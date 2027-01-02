@@ -210,9 +210,9 @@ A message about a command has the fields `actionId`, `actionStatus`, `actionType
 
 403: `res-state`, `hvac-settings`, `hvac-sessions`, `hvac-history`, `charges`, `charge-history`, `charge-mode`, `charging-settings`, `load-status` (BFF). 404: `alerts`, `ev-settings`, service due date (maintenance host). 501: `notification-settings`. The paths the app declares under `nissan/route-planner/v1/users/{userId}/cars/{uuid}/` on the BFF (`route-plans/history`, `rp-search-history`, `rp-favorite-place`, `rp-favorite-route`, `rp-my-place`) answered 415 without a `Content-Type`; they were not tried again, and the last three hold home, work and favourite places. These are the climate, remote engine start and charging endpoints, which a car without the matching services does not get.
 
-### Charge limit and schedules (App only)
+### Charge limit and schedules
 
-Electric cars. Read from the app 4.0.0, no answer with data seen yet.
+Electric cars, read from the app 4.0.0. Checked on a Leaf 2026 (model code `ZE2-1`, 2 January 2027): `minimum-charge-limit` answers with `stopChargingTarget`, `ev/settings` gives 403, `charging-settings` answers with `mode` (`always`) and `schedules`. None was active there, so the days and times of a schedule are still only from the app.
 
 - `GET v1/cars/{vin}/minimum-charge-limit` on the BFF: `stopChargingTarget` and `notificationTarget`, in percent. The app asks for it with service 810.
 - `GET v1/cars/{vin}/ev/settings` on the car adapter: `chargeModeRq`, `chargeTimeStart`, `chargeDuration` and `programs`, each with `programType` (`CHARGE`, `PRECONDITIONING` or `CHARGE_AND_PRECONDITIONING`), `programActivationStatus`, `programDepartureTime` and one `programActivation` flag for each day.

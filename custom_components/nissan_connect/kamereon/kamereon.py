@@ -37,7 +37,7 @@ RESTRICTION_VALUES = {'speedLimit', 'beginTime', 'endTime', 'radius', 'inclusive
 RENUMBERED_SERVICES = {'874', '878', '883', '886', '891'}
 
 # Where an electric car may keep its charging schedules, the first that answers
-# is used. Read from the app, not confirmed on a Nissan yet.
+# is used. A Leaf 2026 refuses the first (403) and answers on the second.
 CHARGE_SCHEDULE_PATHS = ('ev/settings', 'charging-settings')
 WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
 

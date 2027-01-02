@@ -2,6 +2,13 @@
 
 The newest version is at the top.
 
+## 1.0.0-beta.1 (2 January 2027)
+
+- **First beta of version 1.0.** It works every day on a Qashqai e-POWER 2026, and the owner of a Leaf 2026 reports that most sensors work there too. It stays a beta while other cars are tried: [tell us about yours](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues/new?template=car_report.yml).
+- **The integration works exactly as in 0.10.0-beta.19**: only the number changes. You update as usual, with nothing to set up again.
+- From now on this fork has its own version numbers. Before, the first part was the version of the original integration, which is still 0.10.0.
+- The charge limit and the number of active charge schedules are now confirmed on a Leaf 2026, thanks to [@FirstRulez](https://github.com/FirstRulez) ([#3](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues/3)). The days and times of a schedule were not seen on a car yet.
+
 ## 0.10.0-beta.19 (2 January 2027)
 
 - **Electric cars: reads the charge limit and the charging schedules**, if Nissan gives them for the car. The sensors appear only then. The addresses come from the app and no car has confirmed them yet: the diagnostics file now says what each one answered, without the times. Nothing is sent to the car. If you have an electric Nissan, please tell us whether the two sensors appear, or [send the diagnostics file](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues).
