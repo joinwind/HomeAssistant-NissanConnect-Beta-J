@@ -2,6 +2,11 @@
 
 The newest version is at the top.
 
+## 0.10.0-beta.19 (2 January 2027)
+
+- **Electric cars: reads the charge limit and the charging schedules**, if Nissan gives them for the car. The sensors appear only then. The addresses come from the app and no car has confirmed them yet: the diagnostics file now says what each one answered, without the times. Nothing is sent to the car. If you have an electric Nissan, please tell us whether the two sensors appear, or [send the diagnostics file](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues).
+- Cars without a plug, like the e-POWER ones, do not change.
+
 ## 0.10.0-beta.18 (1 January 2027)
 
 - **The change of beta.17 to "Temperature updated" now applies only to the Qashqai J12**, the only model where the problem was seen. All other cars, like the Leaf, show the time sent by Nissan again, as before. If your parked car also shows an old temperature with a new time, please [open an issue](https://github.com/joinwind/HomeAssistant-NissanConnect-Beta-J/issues).

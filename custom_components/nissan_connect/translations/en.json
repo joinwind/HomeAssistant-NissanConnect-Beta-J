@@ -144,6 +144,8 @@
         "fuel_range": {
           "name": "Fuel Range"
         },
+        "charge_limit": {"name": "Charge limit"},
+        "charge_schedules": {"name": "Active charge schedules"},
         "last_notification": {"name": "Last notification"},
         "last_trip": {"name": "Last trip"},
         "fuel_quantity": {

@@ -144,6 +144,8 @@
             "fuel_range": {
                 "name": "Autonomia (carburante)"
             },
+            "charge_limit": {"name": "Limite di carica"},
+            "charge_schedules": {"name": "Programmi di ricarica attivi"},
             "last_notification": {"name": "Ultima notifica"},
             "last_trip": {"name": "Ultimo viaggio"},
             "fuel_quantity": {

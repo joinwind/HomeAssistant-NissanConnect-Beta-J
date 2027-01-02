@@ -17,6 +17,8 @@ TO_REDACT = {
     "registration_number",
     "location",
     "restrictions",
+    # When the car is at home and when it leaves
+    "charge_schedules",
     "picture_url",
 }
 

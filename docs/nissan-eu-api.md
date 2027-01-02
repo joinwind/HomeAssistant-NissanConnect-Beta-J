@@ -210,6 +210,14 @@ A message about a command has the fields `actionId`, `actionStatus`, `actionType
 
 403: `res-state`, `hvac-settings`, `hvac-sessions`, `hvac-history`, `charges`, `charge-history`, `charge-mode`, `charging-settings`, `load-status` (BFF). 404: `alerts`, `ev-settings`, service due date (maintenance host). 501: `notification-settings`. The paths the app declares under `nissan/route-planner/v1/users/{userId}/cars/{uuid}/` on the BFF (`route-plans/history`, `rp-search-history`, `rp-favorite-place`, `rp-favorite-route`, `rp-my-place`) answered 415 without a `Content-Type`; they were not tried again, and the last three hold home, work and favourite places. These are the climate, remote engine start and charging endpoints, which a car without the matching services does not get.
 
+### Charge limit and schedules (App only)
+
+Electric cars. Read from the app 4.0.0, no answer with data seen yet.
+
+- `GET v1/cars/{vin}/minimum-charge-limit` on the BFF: `stopChargingTarget` and `notificationTarget`, in percent. The app asks for it with service 810.
+- `GET v1/cars/{vin}/ev/settings` on the car adapter: `chargeModeRq`, `chargeTimeStart`, `chargeDuration` and `programs`, each with `programType` (`CHARGE`, `PRECONDITIONING` or `CHARGE_AND_PRECONDITIONING`), `programActivationStatus`, `programDepartureTime` and one `programActivation` flag for each day.
+- `GET v1/cars/{vin}/charging-settings` on the car adapter: `mode` and `schedules`, each with `activated` and, for each day, `startTime` in UTC (`T22:30Z`) and `duration`. Services 299, 895 or 955.
+
 ### Commands (App only unless noted)
 
 `POST v1/cars/{vin}/actions/...` on the car adapter: `horn-lights` (tested, works), `refresh-location`, `refresh-battery-status`, `refresh-hvac-status`, `refresh-lock-status`, `wake-up-vehicle` (used by the integration), `lock-unlock`, `hvac-start`, `engine-start`, `request-res-status`, `charging-start`, `minimum-charge`, `send-navigation`, and the schedule ones. The body is JSON:API: `{"data": {"type": "...", "attributes": {...}}}`, `Content-Type: application/vnd.api+json`. `hvac-start` has `type: "HvacStart"` and the attributes `action` (`start`, `stop`, `adjust`, `cancel`), `targetTemperature`, `startDateTime`.

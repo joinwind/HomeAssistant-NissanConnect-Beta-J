@@ -86,6 +86,10 @@ async def async_setup_entry(hass, config, async_add_entities):
             add(ChargeTimeRequiredSensor, ChargingSpeed.FAST)
         if vehicle.charge_time_required_to_full[ChargingSpeed.ADAPTIVE] is not None:
             add(ChargeTimeRequiredSensor, ChargingSpeed.ADAPTIVE)
+        if vehicle.charge_limit is not None:
+            add(ChargeLimitSensor)
+        if vehicle.charge_schedules is not None:
+            add(ChargeSchedulesSensor)
         if vehicle.range_hvac_off is not None:
             add(RangeSensor, False, imperial_distance)
         if vehicle.fuel_autonomy is not None:
@@ -565,6 +569,32 @@ class ChargeTimeRequiredSensor(KamereonEntity, SensorEntity):
     def icon(self):
         """Icon of the sensor."""
         return "mdi:battery-clock"
+
+
+class ChargeLimitSensor(KamereonEntity, SensorEntity):
+    """The level at which the car stops charging."""
+    _attr_translation_key = "charge_limit"
+    _attr_icon = "mdi:battery-lock"
+    _attr_native_unit_of_measurement = PERCENTAGE
+
+    @property
+    def native_value(self):
+        return self.vehicle.charge_limit
+
+
+class ChargeSchedulesSensor(KamereonEntity, SensorEntity):
+    """How many charging schedules are switched on."""
+    _attr_translation_key = "charge_schedules"
+    _attr_icon = "mdi:calendar-clock"
+
+    @property
+    def native_value(self):
+        schedules = self.vehicle.charge_schedules
+        return None if schedules is None else sum(s['active'] for s in schedules)
+
+    @property
+    def extra_state_attributes(self):
+        return {'mode': self.vehicle.charge_mode, 'schedules': self.vehicle.charge_schedules}
 
 
 class LastNotificationSensor(KamereonEntity, SensorEntity):

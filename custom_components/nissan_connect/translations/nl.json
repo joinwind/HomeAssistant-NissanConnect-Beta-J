@@ -123,6 +123,8 @@
             }
         },
         "sensor": {
+            "charge_limit": {"name": "Laadlimiet"},
+            "charge_schedules": {"name": "Actieve laadschema's"},
             "last_notification": {"name": "Laatste melding"},
             "last_trip": {"name": "Laatste rit"},
             "daily_duration": {"name": "Dagelijkse rijtijd"},

@@ -123,6 +123,8 @@
         }
       },
       "sensor": {
+        "charge_limit": {"name": "Ladegrænse"},
+        "charge_schedules": {"name": "Aktive ladeplaner"},
         "last_notification": {"name": "Seneste notifikation"},
         "last_trip": {"name": "Seneste tur"},
         "daily_duration": {"name": "Daglig køretid"},

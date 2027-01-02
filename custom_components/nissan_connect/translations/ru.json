@@ -123,6 +123,8 @@
             }
         },
         "sensor": {
+            "charge_limit": {"name": "Предел зарядки"},
+            "charge_schedules": {"name": "Активные расписания зарядки"},
             "last_notification": {"name": "Последнее уведомление"},
             "last_trip": {"name": "Последняя поездка"},
             "daily_duration": {"name": "Время в пути за день"},

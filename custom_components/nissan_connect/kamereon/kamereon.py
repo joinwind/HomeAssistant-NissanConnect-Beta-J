@@ -36,6 +36,11 @@ RESTRICTION_VALUES = {'speedLimit', 'beginTime', 'endTime', 'radius', 'inclusive
 # Renumbered services the integration uses, see Vehicle.__init__
 RENUMBERED_SERVICES = {'874', '878', '883', '886', '891'}
 
+# Where an electric car may keep its charging schedules, the first that answers
+# is used. Read from the app, not confirmed on a Nissan yet.
+CHARGE_SCHEDULE_PATHS = ('ev/settings', 'charging-settings')
+WEEKDAYS = ('monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday')
+
 # The connected car platform with the renumbered services, as in ccsGen
 CCS2 = '1'
 
@@ -75,6 +80,15 @@ def _same_value(actual, wanted):
     if isinstance(wanted, float) and isinstance(actual, (int, float)):
         return abs(actual - wanted) < 0.001
     return actual == wanted
+
+
+def _shape(value):
+    """The names of the fields and the types of the values, without the values."""
+    if isinstance(value, dict):
+        return {key: _shape(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_shape(item) for item in value[:1]]
+    return type(value).__name__
 
 
 def redact_vin(text, vin):
@@ -540,7 +554,14 @@ class Vehicle:
         # The numbers as Nissan sends them, for the diagnostics file
         self.charging_status_raw = None
         self.plug_status_raw = None
-        
+        # The highest level the car charges to, in percent
+        self.charge_limit = None
+        self.charge_mode = None
+        self.charge_schedules = None
+        # What each charging read answered, for the diagnostics file: the
+        # status, and the names and types of the fields without their values
+        self.charging_reads = {}
+
         self.user_id = user_id
         self.vin = data['vin'].upper()
         self.features = []
@@ -769,7 +790,8 @@ class Vehicle:
         for fetch in (self.fetch_cockpit, self.fetch_location,
                       self.fetch_hvac_status, self.fetch_lock_status,
                       self.fetch_health_status, self.fetch_vehicle_status,
-                      self.fetch_restrictions):
+                      self.fetch_restrictions, self.fetch_charge_limit,
+                      self.fetch_charge_schedules):
             try:
                 fetch()
             except NissanAuthError:
@@ -1563,6 +1585,95 @@ class Vehicle:
             setattr(self, attribute, datetime.datetime.fromisoformat(value.replace('Z', '+00:00')))
         except (AttributeError, ValueError):
             pass
+
+    def _read_charging(self, base_url, path):
+        """Return what Nissan answers about the charging settings, or None.
+
+        Only electric cars have them, and not all of them. A refusal is final
+        until the next restart, so that a car without them is asked only once.
+        """
+        if Feature.BATTERY_STATUS not in self.features:
+            return None
+        if self.charging_reads.get(path, {}).get('refused'):
+            return None
+        resp = self._get(
+            '{}v1/cars/{}/{}'.format(self.session.settings[base_url], self.vin, path),
+            headers={'Content-Type': 'application/vnd.api+json'})
+        try:
+            body = resp.json()
+        except ValueError:
+            body = None
+        # The gateway can also report an error with a 200: then only the code
+        # in the body tells
+        errors = body.get('errors') if isinstance(body, dict) else None
+        codes = {str(resp.status_code)}
+        if isinstance(errors, list):
+            codes |= {str(e.get('code')) for e in errors if isinstance(e, dict)}
+        if errors or resp.status_code >= 400 or not isinstance(body, dict):
+            self.charging_reads[path] = {
+                'status': resp.status_code,
+                'refused': bool(codes & {'400', '403', '404', '405', '501'})}
+            _LOGGER.debug("No %s for #%s: %s", path, self.vin[-3:], sorted(codes))
+            return None
+        # Some answers are wrapped in data and attributes, others are not
+        data = body.get('data', body)
+        if isinstance(data, dict):
+            data = data.get('attributes', data)
+        if not isinstance(data, dict):
+            data = {}
+        self.charging_reads[path] = {'status': resp.status_code, 'fields': _shape(data)}
+        return data
+
+    def fetch_charge_limit(self):
+        """Fetch the level at which the car stops charging."""
+        data = self._read_charging('user_base_url', 'minimum-charge-limit')
+        if data is None:
+            return
+        limit = data.get('stopChargingTarget')
+        # 0 would mean never charging: more likely no limit
+        valid = isinstance(limit, (int, float)) and not isinstance(limit, bool) and 0 < limit <= 100
+        self.charge_limit = limit if valid else None
+
+    def fetch_charge_schedules(self):
+        """Fetch the programmed charging times."""
+        for path in CHARGE_SCHEDULE_PATHS:
+            data = self._read_charging('car_adapter_base_url', path)
+            if data is None:
+                continue
+            programs = data.get('programs')
+            schedules = data.get('schedules')
+            if isinstance(programs, list):
+                self.charge_mode = data.get('chargeModeRq')
+                self.charge_schedules = [
+                    self._parse_program(p) for p in programs if isinstance(p, dict)]
+                return
+            if isinstance(schedules, list):
+                self.charge_mode = data.get('mode')
+                self.charge_schedules = [
+                    self._parse_schedule(s) for s in schedules if isinstance(s, dict)]
+                return
+
+    @staticmethod
+    def _parse_program(program):
+        """A departure time for some days of the week. As Nissan sends it: the
+        time zone is not known."""
+        return {
+            'active': program.get('programActivationStatus') is True,
+            'type': program.get('programType'),
+            'departure': program.get('programDepartureTime'),
+            'days': [day for day in WEEKDAYS
+                     if program.get('programActivation' + day.capitalize()) is True],
+        }
+
+    @staticmethod
+    def _parse_schedule(schedule):
+        """A start, in UTC ("T22:30Z"), and a duration for each day."""
+        return {
+            'active': schedule.get('activated') is True,
+            'days': {
+                day: {'start': schedule[day].get('startTime'), 'duration': schedule[day].get('duration')}
+                for day in WEEKDAYS if isinstance(schedule.get(day), dict)},
+        }
 
     def set_energy_unit_cost(self, cost):
         resp = self._post(

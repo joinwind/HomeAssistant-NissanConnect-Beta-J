@@ -123,6 +123,8 @@
             }
         },
         "sensor": {
+            "charge_limit": {"name": "Limite de charge"},
+            "charge_schedules": {"name": "Programmes de charge actifs"},
             "last_notification": {"name": "Dernière notification"},
             "last_trip": {"name": "Dernier trajet"},
             "daily_duration": {"name": "Temps de conduite quotidien"},
